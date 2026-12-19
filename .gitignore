@@ -21,7 +21,9 @@ data/*.db-shm
 *.sqlite
 *.sqlite3
 
-# Cachés y logs
+# Cachés, artefactos TypeScript/Next.js y logs
+*.tsbuildinfo
+next-env.d.ts
 *.log
 npm-debug.log*
 .cache/

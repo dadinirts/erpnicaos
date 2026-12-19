@@ -1,11 +1,16 @@
 import { NextResponse } from "next/server";
+import { requireAdmin } from "@/lib/auth";
 import { getDb } from "@/lib/db";
+import { parseJsonBody } from "@/lib/http";
 import { leadCreateSchema } from "@/lib/validation";
 import { dispatchN8nEvent } from "@/lib/integrations/n8n";
 
 export const runtime = "nodejs";
 
-export async function GET() {
+export async function GET(request: Request) {
+  const denied = requireAdmin(request);
+  if (denied) return denied;
+
   try {
     const db = getDb();
     const rows = db
@@ -22,16 +27,18 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  try {
-    const body = await request.json();
-    const parsed = leadCreateSchema.safeParse(body);
-    if (!parsed.success) {
-      return NextResponse.json(
-        { error: "Datos inválidos", details: parsed.error.flatten() },
-        { status: 400 }
-      );
-    }
+  const body = await parseJsonBody(request);
+  if (!body.ok) return body.response;
 
+  const parsed = leadCreateSchema.safeParse(body.data);
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: "Datos inválidos", details: parsed.error.flatten() },
+      { status: 400 }
+    );
+  }
+
+  try {
     const data = parsed.data;
     const now = new Date().toISOString();
     const db = getDb();
@@ -57,8 +64,8 @@ export async function POST(request: Request) {
       .prepare("SELECT * FROM leads WHERE id = ?")
       .get(Number(result.lastInsertRowid)) as Record<string, unknown>;
 
-    // Non-blocking n8n hook (TBD contract in Semana 4)
-    void dispatchN8nEvent("lead.created", { lead: created });
+    // Bounded non-blocking await (5s AbortController timeout inside adapter)
+    await dispatchN8nEvent("lead.created", { lead: created });
 
     return NextResponse.json(created, { status: 201 });
   } catch (error) {

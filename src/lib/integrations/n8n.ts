@@ -1,6 +1,23 @@
 import { getDb, getSettings } from "@/lib/db";
 
 /**
+ * Redacta query params sensibles antes de persistir la URL en n8n_logs.
+ */
+export function redactWebhookUrl(rawUrl: string): string {
+  try {
+    const url = new URL(rawUrl);
+    if (url.search) {
+      url.search = "?[redacted]";
+    }
+    url.username = "";
+    url.password = "";
+    return url.toString();
+  } catch {
+    return "[invalid-url]";
+  }
+}
+
+/**
  * Adaptador desacoplado para n8n (Semana 4).
  * El contrato JSON definitivo está marcado como TBD en SPEC.md.
  * Nunca bloquea el guardado del lead ni de la cotización.
@@ -8,7 +25,12 @@ import { getDb, getSettings } from "@/lib/db";
 export async function dispatchN8nEvent(
   event: string,
   payload: Record<string, unknown>
-): Promise<{ skipped: boolean; ok: boolean; statusCode?: number; error?: string }> {
+): Promise<{
+  skipped: boolean;
+  ok: boolean;
+  statusCode?: number;
+  error?: string;
+}> {
   const settings = getSettings();
 
   if (!settings.n8n_enabled || !settings.n8n_webhook_url) {
@@ -16,12 +38,14 @@ export async function dispatchN8nEvent(
   }
 
   const webhookUrl = settings.n8n_webhook_url;
+  const redactedUrl = redactWebhookUrl(webhookUrl);
   const now = new Date().toISOString();
   const db = getDb();
 
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 5000);
+
   try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 5000);
     const response = await fetch(webhookUrl, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -32,14 +56,13 @@ export async function dispatchN8nEvent(
       }),
       signal: controller.signal,
     });
-    clearTimeout(timeout);
 
     db.prepare(`
       INSERT INTO n8n_logs (event, webhook_url, status_code, ok, error_message, created_at)
       VALUES (?, ?, ?, ?, ?, ?)
     `).run(
       event,
-      webhookUrl,
+      redactedUrl,
       response.status,
       response.ok ? 1 : 0,
       response.ok ? null : `HTTP ${response.status}`,
@@ -52,8 +75,10 @@ export async function dispatchN8nEvent(
     db.prepare(`
       INSERT INTO n8n_logs (event, webhook_url, status_code, ok, error_message, created_at)
       VALUES (?, ?, NULL, 0, ?, ?)
-    `).run(event, webhookUrl, message, now);
+    `).run(event, redactedUrl, message, now);
 
     return { skipped: false, ok: false, error: message };
+  } finally {
+    clearTimeout(timeout);
   }
 }

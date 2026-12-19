@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
+import { requireAdmin } from "@/lib/auth";
 import { getDb } from "@/lib/db";
+import { isUniqueConstraintError, parseJsonBody } from "@/lib/http";
 import { catalogItemUpdateSchema } from "@/lib/validation";
 
 export const runtime = "nodejs";
@@ -13,13 +15,27 @@ export async function PATCH(
   request: Request,
   context: { params: Promise<{ id: string }> }
 ) {
-  try {
-    const { id: rawId } = await context.params;
-    const id = parseId(rawId);
-    if (!id) {
-      return NextResponse.json({ error: "ID inválido" }, { status: 400 });
-    }
+  const denied = requireAdmin(request);
+  if (denied) return denied;
 
+  const { id: rawId } = await context.params;
+  const id = parseId(rawId);
+  if (!id) {
+    return NextResponse.json({ error: "ID inválido" }, { status: 400 });
+  }
+
+  const body = await parseJsonBody(request);
+  if (!body.ok) return body.response;
+
+  const parsed = catalogItemUpdateSchema.safeParse(body.data);
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: "Datos inválidos", details: parsed.error.flatten() },
+      { status: 400 }
+    );
+  }
+
+  try {
     const db = getDb();
     const existing = db
       .prepare("SELECT * FROM catalog_items WHERE id = ?")
@@ -29,15 +45,6 @@ export async function PATCH(
       return NextResponse.json(
         { error: "Producto/servicio no encontrado" },
         { status: 404 }
-      );
-    }
-
-    const body = await request.json();
-    const parsed = catalogItemUpdateSchema.safeParse(body);
-    if (!parsed.success) {
-      return NextResponse.json(
-        { error: "Datos inválidos", details: parsed.error.flatten() },
-        { status: 400 }
       );
     }
 
@@ -105,6 +112,12 @@ export async function PATCH(
       updated_at: String(updated.updated_at),
     });
   } catch (error) {
+    if (isUniqueConstraintError(error)) {
+      return NextResponse.json(
+        { error: "Ya existe un producto/servicio con ese SKU." },
+        { status: 409 }
+      );
+    }
     console.error("PATCH /api/catalog/[id] error:", error);
     return NextResponse.json(
       { error: "No se pudo actualizar el producto/servicio." },
@@ -114,16 +127,19 @@ export async function PATCH(
 }
 
 export async function DELETE(
-  _request: Request,
+  request: Request,
   context: { params: Promise<{ id: string }> }
 ) {
-  try {
-    const { id: rawId } = await context.params;
-    const id = parseId(rawId);
-    if (!id) {
-      return NextResponse.json({ error: "ID inválido" }, { status: 400 });
-    }
+  const denied = requireAdmin(request);
+  if (denied) return denied;
 
+  const { id: rawId } = await context.params;
+  const id = parseId(rawId);
+  if (!id) {
+    return NextResponse.json({ error: "ID inválido" }, { status: 400 });
+  }
+
+  try {
     const db = getDb();
     const res = db.prepare("DELETE FROM catalog_items WHERE id = ?").run(id);
     if (res.changes === 0) {

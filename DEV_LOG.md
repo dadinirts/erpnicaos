@@ -5,6 +5,32 @@
 
 ---
 
+## [2026-12-18] — Hardening de robustez y seguridad (Auditoría Fases 1–2)
+
+- **Tipo:** Seguridad / Calidad / Robustez
+- **Qué se hizo:**
+  - **A1 (Auth administrativa):** Creación de `src/lib/auth.ts` (cookie `httpOnly` firmada con HMAC-SHA256 + soporte `Authorization: Bearer <ADMIN_TOKEN>`) y rutas `POST /api/auth/login` y `POST /api/auth/logout`. Protegidos `GET /api/leads`, `PATCH /api/leads/[id]`, `GET /api/quotes`, `POST/PATCH/DELETE /api/catalog*` y `PATCH /api/settings` (`401` sin sesión). `GET /api/settings` público ahora está sanitizado (no expone `n8n_webhook_url` ni `n8n_enabled`). `GET /api/catalog` público solo devuelve ítems activos.
+  - **A2 (ESLint funcional):** Instalación de `eslint`, `eslint-config-next@15.3.0` y `@eslint/eslintrc` + `eslint.config.mjs`.
+  - **A3 (Cotizaciones atómicas y número único):** `POST /api/quotes` ahora envuelve `leads` + `quotes` + `quote_items` en transacción SQLite (`BEGIN IMMEDIATE` / `COMMIT` / `ROLLBACK`) y genera `quote_number` único basado en ID (`COT-YYYY-NNNNNN`).
+  - **M1 (Consistencia de redondeo):** `src/lib/pricing.ts` distribuye descuentos en centavos enteros (mayor resto) y calcula IVA/totales por línea garantizando `sum(line_total) === totalDisplay`.
+  - **M2 + B5 (Validación estricta):** `src/lib/validation.ts` añade `.finite()` y límites máximos a todos los números y valida formato `.email()` cuando el correo no está vacío.
+  - **M3 (Integración n8n robusta):** `src/lib/integrations/n8n.ts` limpia `setTimeout` en `finally`, redacta query params/credenciales en `n8n_logs.webhook_url` y las rutas esperan el resultado acotado (`await`, máximo 5s sin bloquear guardado).
+  - **M4 (Códigos HTTP correctos):** `src/lib/http.ts` (`parseJsonBody`) devuelve `400` en JSON malformado; `PATCH /api/catalog/[id]` devuelve `409` en SKU duplicado.
+  - **M5 (Requisito de Node):** `"engines": { "node": ">=22.5.0" }` declarado en `package.json` para `node:sqlite`.
+  - **B2 (Tests de regresión y seguridad):** Añadidos `src/lib/validation.test.ts` y `src/app/api/hardening.test.ts`, además de regresión M1 en `src/lib/pricing.test.ts` (16 tests totales).
+  - **B4 (`.gitignore`):** Añadidos `*.tsbuildinfo` y `next-env.d.ts`.
+- **Pendientes dejados intencionalmente para Fase 3:**
+  - **B1:** Aplicar dinámicamente `primary_color`, `secondary_color`, `logo_url` y `whatsapp_template` junto a `/admin/configuracion`.
+  - **B3:** Validación/limpieza de ítems obsoletos en carrito `localStorage` junto al CRUD de `/admin/catalogo`.
+- **Verificación:**
+  - `npm run typecheck`: **0 errores**
+  - `npm test`: **16/16 passed** (3 suites)
+  - `npm run lint`: **0 errores, 0 warnings**
+  - `npm run build`: **OK** (12 rutas)
+- **Estado:** Completado y listo para Fase 3.
+
+---
+
 ## [2026-12-18] — Fase 2 completada: Landing Comercial, Catálogo Digital y Cotizador NIO/USD
 
 - **Tipo:** Implementación / Frontend Comercial

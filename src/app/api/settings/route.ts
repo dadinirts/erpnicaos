@@ -1,12 +1,31 @@
 import { NextResponse } from "next/server";
+import { isAuthenticatedRequest, requireAdmin } from "@/lib/auth";
 import { getDb, getSettings } from "@/lib/db";
+import { parseJsonBody } from "@/lib/http";
 import { settingsUpdateSchema } from "@/lib/validation";
 
 export const runtime = "nodejs";
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
-    return NextResponse.json(getSettings());
+    const settings = getSettings();
+    if (isAuthenticatedRequest(request)) {
+      return NextResponse.json(settings);
+    }
+
+    // Sanitized public projection (never expose webhook URLs or internal secrets)
+    return NextResponse.json({
+      id: settings.id,
+      brand_name: settings.brand_name,
+      logo_url: settings.logo_url,
+      primary_color: settings.primary_color,
+      secondary_color: settings.secondary_color,
+      contact_email: settings.contact_email,
+      whatsapp_number: settings.whatsapp_number,
+      exchange_rate_nio_usd: settings.exchange_rate_nio_usd,
+      default_iva_rate: settings.default_iva_rate,
+      updated_at: settings.updated_at,
+    });
   } catch (error) {
     console.error("GET /api/settings error:", error);
     return NextResponse.json(
@@ -17,16 +36,21 @@ export async function GET() {
 }
 
 export async function PATCH(request: Request) {
-  try {
-    const body = await request.json();
-    const parsed = settingsUpdateSchema.safeParse(body);
-    if (!parsed.success) {
-      return NextResponse.json(
-        { error: "Datos inválidos", details: parsed.error.flatten() },
-        { status: 400 }
-      );
-    }
+  const denied = requireAdmin(request);
+  if (denied) return denied;
 
+  const body = await parseJsonBody(request);
+  if (!body.ok) return body.response;
+
+  const parsed = settingsUpdateSchema.safeParse(body.data);
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: "Datos inválidos", details: parsed.error.flatten() },
+      { status: 400 }
+    );
+  }
+
+  try {
     const current = getSettings();
     const next = { ...current, ...parsed.data };
     const now = new Date().toISOString();

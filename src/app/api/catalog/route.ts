@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
+import { isAuthenticatedRequest, requireAdmin } from "@/lib/auth";
 import { getDb } from "@/lib/db";
+import { isUniqueConstraintError, parseJsonBody } from "@/lib/http";
 import { catalogItemCreateSchema } from "@/lib/validation";
 
 export const runtime = "nodejs";
@@ -25,17 +27,19 @@ function mapCatalogRow(row: Record<string, unknown>) {
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
-    const activeOnly = searchParams.get("active") === "true";
-    const db = getDb();
+    const isAdmin = isAuthenticatedRequest(request);
+    const requestedAll = searchParams.get("active") === "false" || searchParams.get("all") === "true";
+    const includeInactive = isAdmin && requestedAll;
 
-    const rows = activeOnly
+    const db = getDb();
+    const rows = includeInactive
       ? (db
+          .prepare("SELECT * FROM catalog_items ORDER BY id DESC")
+          .all() as Record<string, unknown>[])
+      : (db
           .prepare(
             "SELECT * FROM catalog_items WHERE active = 1 ORDER BY id DESC"
           )
-          .all() as Record<string, unknown>[])
-      : (db
-          .prepare("SELECT * FROM catalog_items ORDER BY id DESC")
           .all() as Record<string, unknown>[]);
 
     return NextResponse.json(rows.map(mapCatalogRow));
@@ -49,16 +53,21 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  try {
-    const body = await request.json();
-    const parsed = catalogItemCreateSchema.safeParse(body);
-    if (!parsed.success) {
-      return NextResponse.json(
-        { error: "Datos inválidos", details: parsed.error.flatten() },
-        { status: 400 }
-      );
-    }
+  const denied = requireAdmin(request);
+  if (denied) return denied;
 
+  const body = await parseJsonBody(request);
+  if (!body.ok) return body.response;
+
+  const parsed = catalogItemCreateSchema.safeParse(body.data);
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: "Datos inválidos", details: parsed.error.flatten() },
+      { status: 400 }
+    );
+  }
+
+  try {
     const data = parsed.data;
     const now = new Date().toISOString();
     const db = getDb();
@@ -92,8 +101,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json(mapCatalogRow(created), { status: 201 });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "";
-    if (message.includes("UNIQUE constraint failed")) {
+    if (isUniqueConstraintError(error)) {
       return NextResponse.json(
         { error: "Ya existe un producto/servicio con ese SKU." },
         { status: 409 }

@@ -40,6 +40,14 @@
 
 ---
 
+## Hardening Fases 1–2 *(Completado)*
+- [x] Auth administrativa (`ADMIN_TOKEN` / cookie httpOnly firmada) y sanitización de `GET /api/settings` público (**A1**).
+- [x] ESLint configurado con `eslint-config-next` pasando limpio (**A2**).
+- [x] Cotizaciones en transacción atómica SQLite con `quote_number` único `COT-YYYY-NNNNNN` (**A3**).
+- [x] Consistencia de redondeo en centavos enteros (**M1**), `.finite()` + email (**M2/B5**), n8n con `finally` + URL redactada (**M3**), HTTP `400`/`409` (**M4**), `engines >=22.5.0` (**M5**), tests de API (**B2**) y `.gitignore` (**B4**).
+
+---
+
 ## Fase 3 — Dashboard Administrativo, Importación y Mini CRM
 - [ ] **Gestión de Catálogo (`/admin/catalogo`)**: CRUD manual + importación masiva **CSV** y **Excel (`.xlsx`)** con descarga de plantilla vacía y validación fila por fila.
 - [ ] **Mini CRM (`/admin/crm`)**: pipeline (`Nuevo` → `Contactado` → `Cotizado` → `Negociación` → `Ganado` / `Perdido`), detalle de lead, notas y cotizaciones vinculadas.

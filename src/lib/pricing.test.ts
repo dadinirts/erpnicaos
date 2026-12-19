@@ -132,4 +132,31 @@ describe("calculateQuoteTotals", () => {
       })
     ).toThrow(/tipo de cambio/i);
   });
+
+  it("maintains exact sum(line_total) === totalDisplay invariant on odd splits (M1)", () => {
+    const result = calculateQuoteTotals({
+      items: [
+        { catalog_item_id: 1, name: "Item 1", unit_price: 1, currency: "USD", quantity: 1, taxable: true },
+        { catalog_item_id: 2, name: "Item 2", unit_price: 1, currency: "USD", quantity: 1, taxable: true },
+        { catalog_item_id: 3, name: "Item 3", unit_price: 1, currency: "USD", quantity: 1, taxable: true },
+      ],
+      displayCurrency: "USD",
+      exchangeRateNioUsd: 36.5,
+      ivaRate: 0.15,
+      discountType: "fixed",
+      discountValue: 1,
+    });
+
+    const sumLineTotals = Math.round(
+      result.items.reduce((acc, i) => acc + i.line_total, 0) * 100
+    ) / 100;
+    const sumLineIva = Math.round(
+      result.items.reduce((acc, i) => acc + i.line_iva, 0) * 100
+    ) / 100;
+
+    expect(result.subtotal).toBe(3);
+    expect(result.discountAmount).toBe(1);
+    expect(sumLineIva).toBe(result.ivaAmount);
+    expect(sumLineTotals).toBe(result.totalDisplay);
+  });
 });

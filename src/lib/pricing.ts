@@ -46,6 +46,39 @@ export function convertAmount(
   return roundMoney(amount / exchangeRateNioUsd);
 }
 
+/**
+ * Distribuye un descuento total en centavos enteros proporcionalmente a cada línea,
+ * asegurando que sum(lineDiscountCents) === totalDiscountCents exacto (sin pérdida de centavos).
+ */
+function allocateDiscountCents(
+  lineSubtotalCents: number[],
+  totalSubtotalCents: number,
+  totalDiscountCents: number
+): number[] {
+  if (totalDiscountCents <= 0 || totalSubtotalCents <= 0) {
+    return lineSubtotalCents.map(() => 0);
+  }
+
+  const exactShares = lineSubtotalCents.map(
+    (cents) => (cents / totalSubtotalCents) * totalDiscountCents
+  );
+  const floored = exactShares.map((s) => Math.floor(s));
+  let remainder =
+    totalDiscountCents - floored.reduce((acc, value) => acc + value, 0);
+
+  // Assign remaining cents to the lines with the largest fractional remainder
+  const indices = exactShares
+    .map((share, idx) => ({ idx, frac: share - Math.floor(share) }))
+    .sort((a, b) => b.frac - a.frac || a.idx - b.idx);
+
+  for (let i = 0; i < indices.length && remainder > 0; i++) {
+    floored[indices[i].idx] += 1;
+    remainder -= 1;
+  }
+
+  return floored;
+}
+
 export function calculateQuoteTotals(
   input: CalculateQuoteInput
 ): CalculateQuoteResult {
@@ -70,7 +103,6 @@ export function calculateQuoteTotals(
     };
   }
 
-  // Convert every item subtotal into displayCurrency first
   const lineBases = items.map((item) => {
     const convertedUnit = convertAmount(
       item.unit_price,
@@ -84,33 +116,48 @@ export function calculateQuoteTotals(
       );
     }
     const lineSubtotal = roundMoney(convertedUnit * item.quantity);
-    return { item, convertedUnit, lineSubtotal };
+    const lineSubtotalCents = Math.round(lineSubtotal * 100);
+    return { item, convertedUnit, lineSubtotal, lineSubtotalCents };
   });
 
-  const subtotal = roundMoney(
-    lineBases.reduce((sum, entry) => sum + entry.lineSubtotal, 0)
+  const totalSubtotalCents = lineBases.reduce(
+    (sum, entry) => sum + entry.lineSubtotalCents,
+    0
   );
+  const subtotal = roundMoney(totalSubtotalCents / 100);
 
-  // Compute global discount amount capped at subtotal
-  let rawDiscount = 0;
+  let rawDiscountCents = 0;
   if (discountType === "percent") {
     const pct = Math.min(Math.max(discountValue, 0), 100);
-    rawDiscount = subtotal * (pct / 100);
+    rawDiscountCents = Math.round(totalSubtotalCents * (pct / 100));
   } else if (discountType === "fixed") {
-    rawDiscount = Math.max(discountValue, 0);
+    rawDiscountCents = Math.round(Math.max(discountValue, 0) * 100);
   }
-  const discountAmount = roundMoney(Math.min(rawDiscount, subtotal));
+  const totalDiscountCents = Math.min(rawDiscountCents, totalSubtotalCents);
+  const discountAmount = roundMoney(totalDiscountCents / 100);
 
-  // Distribute discount proportionally to calculate per-item IVA accurately
-  const discountRatio = subtotal > 0 ? discountAmount / subtotal : 0;
+  const allocatedDiscounts = allocateDiscountCents(
+    lineBases.map((b) => b.lineSubtotalCents),
+    totalSubtotalCents,
+    totalDiscountCents
+  );
 
-  let ivaAmount = 0;
+  let totalIvaCents = 0;
+  let totalDisplayCents = 0;
+
   const computedItems: QuoteItem[] = lineBases.map(
-    ({ item, convertedUnit, lineSubtotal }) => {
-      const discountedLine = Math.max(0, lineSubtotal * (1 - discountRatio));
-      const lineIva = item.taxable ? roundMoney(discountedLine * ivaRate) : 0;
-      ivaAmount += lineIva;
-      const lineTotal = roundMoney(discountedLine + lineIva);
+    ({ item, convertedUnit, lineSubtotal, lineSubtotalCents }, idx) => {
+      const discountedLineCents = Math.max(
+        0,
+        lineSubtotalCents - allocatedDiscounts[idx]
+      );
+      const lineIvaCents = item.taxable
+        ? Math.round(discountedLineCents * ivaRate)
+        : 0;
+      const lineTotalCents = discountedLineCents + lineIvaCents;
+
+      totalIvaCents += lineIvaCents;
+      totalDisplayCents += lineTotalCents;
 
       return {
         catalog_item_id: item.catalog_item_id,
@@ -120,14 +167,14 @@ export function calculateQuoteTotals(
         quantity: item.quantity,
         taxable: item.taxable,
         line_subtotal: lineSubtotal,
-        line_iva: lineIva,
-        line_total: lineTotal,
+        line_iva: roundMoney(lineIvaCents / 100),
+        line_total: roundMoney(lineTotalCents / 100),
       };
     }
   );
 
-  ivaAmount = roundMoney(ivaAmount);
-  const totalDisplay = roundMoney(subtotal - discountAmount + ivaAmount);
+  const ivaAmount = roundMoney(totalIvaCents / 100);
+  const totalDisplay = roundMoney(totalDisplayCents / 100);
 
   const totalNio = convertAmount(
     totalDisplay,
@@ -153,7 +200,10 @@ export function calculateQuoteTotals(
   };
 }
 
-export function formatCurrency(amount: number | null, currency: Currency): string {
+export function formatCurrency(
+  amount: number | null,
+  currency: Currency
+): string {
   if (amount === null) return "Por configurar T/C";
   const formatted = amount.toLocaleString("es-NI", {
     minimumFractionDigits: 2,

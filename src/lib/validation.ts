@@ -1,5 +1,20 @@
 import { z } from "zod";
 
+const finiteNonNegative = (max = 1_000_000_000) =>
+  z.number().finite().min(0, "El valor no puede ser negativo").max(max);
+
+const finitePositive = (max = 1_000_000) =>
+  z.number().finite().positive("El valor debe ser mayor a 0").max(max);
+
+const optionalEmailSchema = z
+  .string()
+  .trim()
+  .max(180)
+  .refine(
+    (val) => val === "" || z.string().email().safeParse(val).success,
+    "Correo electrónico inválido"
+  );
+
 export const currencySchema = z.enum(["NIO", "USD"]);
 export const catalogItemTypeSchema = z.enum(["producto", "servicio"]);
 export const discountTypeSchema = z.enum(["none", "percent", "fixed"]);
@@ -17,7 +32,7 @@ export const settingsUpdateSchema = z.object({
   logo_url: z.string().trim().max(500).optional(),
   primary_color: z.string().trim().max(32).optional(),
   secondary_color: z.string().trim().max(32).optional(),
-  contact_email: z.string().trim().max(180).optional(),
+  contact_email: optionalEmailSchema.optional(),
   whatsapp_number: z
     .string()
     .trim()
@@ -28,8 +43,14 @@ export const settingsUpdateSchema = z.object({
     )
     .optional(),
   whatsapp_template: z.string().trim().max(1000).optional(),
-  exchange_rate_nio_usd: z.number().positive().max(10000).nullable().optional(),
-  default_iva_rate: z.number().min(0).max(1).optional(),
+  exchange_rate_nio_usd: z
+    .number()
+    .finite()
+    .positive()
+    .max(10000)
+    .nullable()
+    .optional(),
+  default_iva_rate: z.number().finite().min(0).max(1).optional(),
   n8n_webhook_url: z
     .string()
     .trim()
@@ -48,7 +69,7 @@ export const catalogItemCreateSchema = z.object({
   description: z.string().trim().max(2000).optional().default(""),
   type: catalogItemTypeSchema.default("servicio"),
   category: z.string().trim().max(100).optional().default("General"),
-  base_price: z.number().min(0, "El precio no puede ser negativo"),
+  base_price: finiteNonNegative(1_000_000_000),
   base_currency: currencySchema.default("USD"),
   taxable: z.boolean().default(true),
   active: z.boolean().default(true),
@@ -61,7 +82,7 @@ export const leadCreateSchema = z.object({
   name: z.string().trim().min(1, "El nombre es requerido").max(160),
   company: z.string().trim().max(160).optional().default(""),
   phone: z.string().trim().min(7, "El teléfono/WhatsApp es requerido").max(40),
-  email: z.string().trim().max(180).optional().default(""),
+  email: optionalEmailSchema.optional().default(""),
   city: z.string().trim().max(100).optional().default(""),
   source: z.string().trim().max(80).optional().default("landing"),
   notes: z.string().trim().max(2000).optional().default(""),
@@ -71,7 +92,7 @@ export const leadUpdateSchema = z.object({
   name: z.string().trim().min(1).max(160).optional(),
   company: z.string().trim().max(160).optional(),
   phone: z.string().trim().min(7).max(40).optional(),
-  email: z.string().trim().max(180).optional(),
+  email: optionalEmailSchema.optional(),
   city: z.string().trim().max(100).optional(),
   stage: leadStageSchema.optional(),
   notes: z.string().trim().max(2000).optional(),
@@ -81,12 +102,12 @@ export const quoteCreateSchema = z.object({
   lead: leadCreateSchema,
   display_currency: currencySchema.default("NIO"),
   discount_type: discountTypeSchema.default("none"),
-  discount_value: z.number().min(0).default(0),
+  discount_value: finiteNonNegative(1_000_000_000).default(0),
   items: z
     .array(
       z.object({
         catalog_item_id: z.number().int().positive(),
-        quantity: z.number().positive(),
+        quantity: finitePositive(100_000),
       })
     )
     .min(1, "Debe incluir al menos un producto o servicio"),

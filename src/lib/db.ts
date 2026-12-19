@@ -7,7 +7,6 @@ const DB_DIR = path.join(process.cwd(), "data");
 const DB_PATH = path.join(DB_DIR, "erpnicaos.db");
 
 declare global {
-  // eslint-disable-next-line no-var
   var __erpnicaosDb: DatabaseSync | undefined;
 }
 
@@ -126,10 +125,14 @@ function initSchema(db: DatabaseSync) {
 
 export function getDb(): DatabaseSync {
   if (!global.__erpnicaosDb) {
-    if (!fs.existsSync(DB_DIR)) {
-      fs.mkdirSync(DB_DIR, { recursive: true });
+    const targetPath = process.env.ERPNICAOS_DB_PATH || DB_PATH;
+    if (targetPath !== ":memory:") {
+      const dir = path.dirname(targetPath);
+      if (!fs.existsSync(dir)) {
+        fs.mkdirSync(dir, { recursive: true });
+      }
     }
-    const db = new DatabaseSync(DB_PATH);
+    const db = new DatabaseSync(targetPath);
     initSchema(db);
     global.__erpnicaosDb = db;
   }

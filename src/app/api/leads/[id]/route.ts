@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
+import { requireAdmin } from "@/lib/auth";
 import { getDb } from "@/lib/db";
+import { parseJsonBody } from "@/lib/http";
 import { leadUpdateSchema } from "@/lib/validation";
 
 export const runtime = "nodejs";
@@ -13,13 +15,27 @@ export async function PATCH(
   request: Request,
   context: { params: Promise<{ id: string }> }
 ) {
-  try {
-    const { id: rawId } = await context.params;
-    const id = parseId(rawId);
-    if (!id) {
-      return NextResponse.json({ error: "ID inválido" }, { status: 400 });
-    }
+  const denied = requireAdmin(request);
+  if (denied) return denied;
 
+  const { id: rawId } = await context.params;
+  const id = parseId(rawId);
+  if (!id) {
+    return NextResponse.json({ error: "ID inválido" }, { status: 400 });
+  }
+
+  const body = await parseJsonBody(request);
+  if (!body.ok) return body.response;
+
+  const parsed = leadUpdateSchema.safeParse(body.data);
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: "Datos inválidos", details: parsed.error.flatten() },
+      { status: 400 }
+    );
+  }
+
+  try {
     const db = getDb();
     const existing = db
       .prepare("SELECT * FROM leads WHERE id = ?")
@@ -27,15 +43,6 @@ export async function PATCH(
 
     if (!existing) {
       return NextResponse.json({ error: "Lead no encontrado" }, { status: 404 });
-    }
-
-    const body = await request.json();
-    const parsed = leadUpdateSchema.safeParse(body);
-    if (!parsed.success) {
-      return NextResponse.json(
-        { error: "Datos inválidos", details: parsed.error.flatten() },
-        { status: 400 }
-      );
     }
 
     const data = parsed.data;
