@@ -5,6 +5,26 @@
 
 ---
 
+## [2026-12-18] — Fase 1 completada: Base técnica Next.js + SQLite + TDD + API Routes
+
+- **Tipo:** Implementación / Backend & Base Frontend
+- **Qué se hizo:**
+  - Scaffold de **Next.js 15 (App Router) + TypeScript + Tailwind CSS v4** sin tocar `.agents/` ni docs.
+  - Configuración de base de datos local con **SQLite nativo (`node:sqlite`, `DatabaseSync`)** en `data/erpnicaos.db` (excluida en `.gitignore`), con esquema relacional compatible con Supabase/PostgreSQL: `settings`, `catalog_items`, `leads`, `quotes`, `quote_items` y `n8n_logs`.
+  - Regla **cero datos inventados** respetada: `catalog_items`, `leads` y `quotes` inician vacíos; `whatsapp_number` y `exchange_rate_nio_usd` inician sin valores ficticios (`''` / `null`).
+  - Motor financiero puro en `src/lib/pricing.ts` desarrollado con TDD (`src/lib/pricing.test.ts` — 8/8 tests pasando): subtotal, descuentos (`%` o monto fijo), IVA 15% por ítem y conversión dual `NIO / USD`.
+  - Constructor dinámico de WhatsApp (`src/lib/integrations/whatsapp.ts`) y adaptador desacoplado no bloqueante para n8n (`src/lib/integrations/n8n.ts`).
+  - API Routes REST con validación Zod: `/api/settings`, `/api/catalog`, `/api/catalog/[id]`, `/api/leads`, `/api/leads/[id]`, `/api/quotes`.
+  - Shell UI inicial (`src/app/page.tsx`, `src/app/layout.tsx`, `src/app/globals.css`) con soporte modo claro/oscuro y métricas reales desde SQLite.
+- **Verificación:**
+  - `npm test`: **8/8 passed** (`vitest run`)
+  - `npm run typecheck`: **0 errores** (`tsc --noEmit`)
+  - `npm run build`: **OK** (compilación de producción completa en Next.js 15.5.31)
+- **Archivos principales:** `package.json`, `tsconfig.json`, `next.config.ts`, `postcss.config.mjs`, `vitest.config.ts`, `src/types/domain.ts`, `src/lib/db.ts`, `src/lib/validation.ts`, `src/lib/pricing.ts`, `src/lib/pricing.test.ts`, `src/lib/integrations/*`, `src/app/api/**`, `src/app/page.tsx`, `src/app/layout.tsx`, `src/app/globals.css`.
+- **Estado:** Completada y lista para iniciar Fase 2.
+
+---
+
 ## [2026-12-18] — Inicialización de documentación viva (`DEV_LOG.md` y `ROADMAP.md`)
 
 - **Tipo:** Documentación

@@ -12,23 +12,24 @@
 - [x] Entrevista `/grill-me` y redacción de `SPEC.md` (con regla de cero datos inventados).
 - [x] Creación de documentación viva: `DEV_LOG.md` y `ROADMAP.md`.
 
-## Bloqueo / Aprobación actual *(En curso)*
+## Bloqueo / Aprobación actual *(Completada)*
 - [x] Confirmar permiso **`Contents: Read and write`** en el token de GitHub y completar `git push -u origin main`.
-- [ ] Aprobación final de `SPEC.md` por parte del usuario antes de escribir código.
+- [x] Aprobación final de `SPEC.md` por parte del usuario antes de escribir código.
 - [ ] *(Opcional)* Cargar `Insumos_Empresa/` si se desea crear `.agents/skills/marca-[empresa]/SKILL.md` con guía de marca oficial.
 
 ---
 
-## Fase 1 — Base Técnica y Modelo de Datos (MVP)
-- [ ] Scaffold de Next.js (App Router) + TypeScript + Tailwind CSS (tokens claro/oscuro).
-- [ ] Configuración de SQLite (ORM) con esquema compatible con Supabase/PostgreSQL:
+## Fase 1 — Base Técnica y Modelo de Datos (MVP) *(Completada)*
+- [x] Scaffold de Next.js (App Router) + TypeScript + Tailwind CSS (tokens claro/oscuro).
+- [x] Configuración de SQLite nativo (`node:sqlite`) con esquema compatible con Supabase/PostgreSQL:
   - `settings` (marca, WhatsApp dinámico, tipo de cambio NIO/USD, IVA 15%, webhook n8n)
   - `catalog_items` (productos/servicios reales)
   - `leads` (pipeline CRM)
   - `quotes` y `quote_items` (cotizaciones duales NIO/USD)
-  - Autenticación básica para `/admin/**`
-- [ ] API Routes base (`/api/settings`, `/api/catalog`, `/api/leads`, `/api/quotes`).
-- [ ] Tests unitarios de lógica financiera (subtotal, descuento `%`/fijo, IVA 15% por ítem, conversión NIO/USD).
+  - `n8n_logs` (registro de eventos para Semana 4)
+- [x] API Routes base (`/api/settings`, `/api/catalog`, `/api/catalog/[id]`, `/api/leads`, `/api/leads/[id]`, `/api/quotes`).
+- [x] Tests unitarios de lógica financiera (subtotal, descuento `%`/fijo, IVA 15% por ítem, conversión NIO/USD) — 8/8 pasando.
+- [ ] Autenticación básica para `/admin/**` *(movida al inicio de Fase 3 junto al dashboard administrativo)*.
 
 ---
 
