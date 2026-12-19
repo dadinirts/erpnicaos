@@ -1,5 +1,15 @@
+import Link from "next/link";
+import {
+  ArrowRight,
+  Calculator,
+  Database,
+  Layers,
+  MessageCircle,
+  ShieldCheck,
+} from "lucide-react";
 import { getDb, getSettings } from "@/lib/db";
-import { CheckCircle2, Database, Layers, MessageSquare, Settings2 } from "lucide-react";
+import { sanitizeWhatsAppNumber } from "@/lib/integrations/whatsapp";
+import { LeadForm } from "@/components/lead-form";
 
 export const dynamic = "force-dynamic";
 
@@ -8,113 +18,200 @@ export default function HomePage() {
   const db = getDb();
   const catalogCount = Number(
     (
-      db.prepare("SELECT COUNT(*) AS cnt FROM catalog_items").get() as {
-        cnt: number;
-      }
+      db
+        .prepare("SELECT COUNT(*) AS cnt FROM catalog_items WHERE active = 1")
+        .get() as { cnt: number }
     ).cnt
   );
-  const leadsCount = Number(
-    (db.prepare("SELECT COUNT(*) AS cnt FROM leads").get() as { cnt: number })
-      .cnt
-  );
-  const quotesCount = Number(
-    (db.prepare("SELECT COUNT(*) AS cnt FROM quotes").get() as { cnt: number })
-      .cnt
-  );
+  const waDigits = sanitizeWhatsAppNumber(settings.whatsapp_number);
+  const hasWhatsApp = waDigits.length >= 7;
+  const waHref = hasWhatsApp
+    ? `https://wa.me/${waDigits}?text=${encodeURIComponent(
+        `Hola ${settings.brand_name}, me gustaría recibir información comercial.`
+      )}`
+    : "#contacto";
 
-  const metrics = [
-    { label: "Productos / Servicios", value: catalogCount, icon: Layers },
-    { label: "Leads en CRM", value: leadsCount, icon: Database },
-    { label: "Cotizaciones", value: quotesCount, icon: MessageSquare },
+  const pillars = [
+    {
+      icon: Layers,
+      title: "Catálogo Digital en tiempo real",
+      description:
+        "Consulta productos y servicios actualizados desde el panel administrativo, con carga manual, CSV o Excel.",
+    },
+    {
+      icon: Calculator,
+      title: "Cotizador dual NIO / USD",
+      description:
+        "Calcula subtotales, descuentos opcionales e IVA 15% por ítem con tipo de cambio editable.",
+    },
+    {
+      icon: Database,
+      title: "Mini CRM integrado",
+      description:
+        "Cada solicitud y cotización se registra automáticamente para dar seguimiento por etapas comerciales.",
+    },
   ];
 
   return (
-    <main className="mx-auto max-w-5xl px-6 py-16">
-      <header className="mb-12 flex flex-col gap-4 border-b border-[var(--border)] pb-8 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <span className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-xs font-medium text-[var(--fg-muted)]">
-            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
-            Fase 1 — Base Técnica Lista
-          </span>
-          <h1 className="mt-4 text-4xl font-semibold tracking-tight">
-            {settings.brand_name}
+    <main className="mx-auto max-w-6xl px-4 sm:px-6">
+      {/* Hero */}
+      <section className="grid gap-10 py-16 lg:grid-cols-12 lg:items-center lg:py-24">
+        <div className="lg:col-span-7">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-xs font-medium text-[var(--fg-muted)]">
+            <ShieldCheck className="h-3.5 w-3.5 text-[var(--accent)]" />
+            Sistema Comercial Integrado · Nicaragua (NIO / USD)
+          </div>
+          <h1 className="mt-6 text-4xl font-semibold leading-[1.1] tracking-tight sm:text-5xl">
+            Cotiza, organiza y cierra oportunidades desde{" "}
+            <span className="text-[var(--accent)]">{settings.brand_name}</span>
           </h1>
-          <p className="mt-2 max-w-2xl text-sm text-[var(--fg-muted)]">
-            Sistema Web Opción C: Landing Comercial + Catálogo Digital +
-            Cotizador NIO/USD + Mini CRM interno. Cero datos inventados en la
-            base inicial.
+          <p className="mt-5 max-w-xl text-base leading-relaxed text-[var(--fg-muted)]">
+            Explora nuestro catálogo digital, arma tu cotización en córdobas o
+            dólares con total transparencia y envíala directamente por WhatsApp
+            o a nuestro equipo comercial.
           </p>
-        </div>
-        <div className="text-xs text-[var(--fg-muted)]">
-          IVA base: <strong className="text-[var(--fg)]">{(settings.default_iva_rate * 100).toFixed(0)}%</strong>
-          {" · "}
-          T/C NIO/USD:{" "}
-          <strong className="text-[var(--fg)]">
-            {settings.exchange_rate_nio_usd ?? "Sin configurar"}
-          </strong>
-        </div>
-      </header>
 
-      <section className="grid gap-4 sm:grid-cols-3">
-        {metrics.map((m) => {
-          const Icon = m.icon;
-          return (
-            <div
-              key={m.label}
-              className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6"
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <Link
+              href="/catalogo"
+              className="inline-flex items-center gap-2 rounded-lg bg-[var(--accent)] px-5 py-3 text-sm font-medium text-[var(--accent-fg)] transition-opacity hover:opacity-90"
             >
-              <div className="flex items-center justify-between text-[var(--fg-muted)]">
-                <span className="text-sm">{m.label}</span>
-                <Icon className="h-4 w-4" />
+              Ver catálogo digital
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link
+              href="/cotizador"
+              className="inline-flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-5 py-3 text-sm font-medium text-[var(--fg)] transition-colors hover:bg-[var(--surface-muted)]"
+            >
+              Abrir cotizador
+            </Link>
+            {hasWhatsApp ? (
+              <a
+                href={waHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-sm font-medium text-emerald-600 transition-colors hover:bg-emerald-500/20 dark:text-emerald-400"
+              >
+                <MessageCircle className="h-4 w-4" />
+                WhatsApp directo
+              </a>
+            ) : (
+              <a
+                href="#contacto"
+                className="inline-flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-sm font-medium text-[var(--fg-muted)] transition-colors hover:text-[var(--fg)]"
+              >
+                <MessageCircle className="h-4 w-4" />
+                Contactar equipo
+              </a>
+            )}
+          </div>
+        </div>
+
+        {/* Status card (real data only) */}
+        <div className="lg:col-span-5">
+          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-sm">
+            <p className="text-xs font-medium uppercase tracking-wider text-[var(--fg-muted)]">
+              Estado operativo del sistema
+            </p>
+            <div className="mt-5 grid grid-cols-2 gap-4">
+              <div className="rounded-xl bg-[var(--surface-muted)] p-4">
+                <p className="text-xs text-[var(--fg-muted)]">Ítems activos</p>
+                <p className="mt-1 text-2xl font-semibold tabular-nums">
+                  {catalogCount}
+                </p>
               </div>
-              <p className="mt-3 text-3xl font-semibold tabular-nums">
-                {m.value}
-              </p>
+              <div className="rounded-xl bg-[var(--surface-muted)] p-4">
+                <p className="text-xs text-[var(--fg-muted)]">IVA base</p>
+                <p className="mt-1 text-2xl font-semibold tabular-nums">
+                  {(settings.default_iva_rate * 100).toFixed(0)}%
+                </p>
+              </div>
+              <div className="col-span-2 rounded-xl bg-[var(--surface-muted)] p-4">
+                <p className="text-xs text-[var(--fg-muted)]">
+                  Tipo de cambio NIO / USD
+                </p>
+                <p className="mt-1 text-lg font-semibold tabular-nums">
+                  {settings.exchange_rate_nio_usd !== null
+                    ? `C$ ${settings.exchange_rate_nio_usd.toFixed(4)} por $1 USD`
+                    : "Pendiente de configurar en Dashboard"}
+                </p>
+              </div>
             </div>
-          );
-        })}
+            <p className="mt-4 text-xs text-[var(--fg-muted)]">
+              Sin tarifas ni datos inventados: toda la información comercial se
+              administra desde el panel interno.
+            </p>
+          </div>
+        </div>
       </section>
 
-      <section className="mt-8 grid gap-4 sm:grid-cols-2">
-        <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6">
-          <div className="flex items-center gap-2 text-sm font-medium">
-            <Settings2 className="h-4 w-4 text-[var(--accent)]" />
-            Configuración dinámica actual
-          </div>
-          <ul className="mt-4 space-y-2 text-sm text-[var(--fg-muted)]">
-            <li>
+      {/* Pillars */}
+      <section className="border-t border-[var(--border)] py-16">
+        <div className="grid gap-6 md:grid-cols-3">
+          {pillars.map((pillar) => {
+            const Icon = pillar.icon;
+            return (
+              <div
+                key={pillar.title}
+                className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6"
+              >
+                <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--surface-muted)] text-[var(--accent)]">
+                  <Icon className="h-5 w-5" />
+                </div>
+                <h2 className="mt-4 text-base font-semibold">{pillar.title}</h2>
+                <p className="mt-2 text-sm leading-relaxed text-[var(--fg-muted)]">
+                  {pillar.description}
+                </p>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Lead Capture Section */}
+      <section
+        id="contacto"
+        className="grid gap-10 border-t border-[var(--border)] py-16 lg:grid-cols-12 lg:items-start"
+      >
+        <div className="lg:col-span-5">
+          <p className="text-xs font-medium uppercase tracking-wider text-[var(--accent)]">
+            Contacto comercial
+          </p>
+          <h2 className="mt-3 text-3xl font-semibold tracking-tight">
+            Cuéntanos qué necesitas
+          </h2>
+          <p className="mt-3 text-sm leading-relaxed text-[var(--fg-muted)]">
+            Completa tus datos y tu requerimiento quedará registrado al instante
+            en nuestro CRM interno para una respuesta rápida y ordenada.
+          </p>
+          <div className="mt-6 space-y-2 text-sm text-[var(--fg-muted)]">
+            <p>
               WhatsApp oficial:{" "}
               <strong className="text-[var(--fg)]">
-                {settings.whatsapp_number || "Por configurar en Fase 3"}
+                {hasWhatsApp
+                  ? settings.whatsapp_number
+                  : "Se activará al configurarlo en el Dashboard"}
               </strong>
-            </li>
-            <li>
-              Webhook n8n:{" "}
-              <strong className="text-[var(--fg)]">
-                {settings.n8n_enabled && settings.n8n_webhook_url
-                  ? "Activo"
-                  : "Pendiente (Semana 4)"}
-              </strong>
-            </li>
-            <li>
-              Base de datos:{" "}
-              <strong className="text-[var(--fg)]">SQLite local (node:sqlite)</strong>
-            </li>
-          </ul>
+            </p>
+            {settings.contact_email && (
+              <p>
+                Correo:{" "}
+                <strong className="text-[var(--fg)]">
+                  {settings.contact_email}
+                </strong>
+              </p>
+            )}
+          </div>
         </div>
-
-        <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6">
-          <div className="text-sm font-medium">API Routes activas (Fase 1)</div>
-          <ul className="mt-4 space-y-1.5 font-mono text-xs text-[var(--fg-muted)]">
-            <li>GET / PATCH /api/settings</li>
-            <li>GET / POST /api/catalog</li>
-            <li>PATCH / DELETE /api/catalog/[id]</li>
-            <li>GET / POST /api/leads</li>
-            <li>PATCH /api/leads/[id]</li>
-            <li>GET / POST /api/quotes</li>
-          </ul>
+        <div className="lg:col-span-7">
+          <LeadForm />
         </div>
       </section>
+
+      <footer className="border-t border-[var(--border)] py-8 text-center text-xs text-[var(--fg-muted)]">
+        © {new Date().getFullYear()} {settings.brand_name} · Sistema Web Opción
+        C
+      </footer>
     </main>
   );
 }

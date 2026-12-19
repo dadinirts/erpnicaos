@@ -5,6 +5,24 @@
 
 ---
 
+## [2026-12-18] — Fase 2 completada: Landing Comercial, Catálogo Digital y Cotizador NIO/USD
+
+- **Tipo:** Implementación / Frontend Comercial
+- **Qué se hizo:**
+  - **Navegación global y carrito persistente:** `src/components/cart-provider.tsx` (`localStorage`) + `src/components/navbar.tsx` con badge de cantidad y menú móvil responsive.
+  - **Landing Comercial (`/`):** hero orientado a conversión con marca dinámica desde `settings`, CTA condicional de WhatsApp (solo enlaza `wa.me` cuando hay número real configurado), estado operativo real desde SQLite y formulario de captura/calificación (`src/components/lead-form.tsx`) conectado a `POST /api/leads`.
+  - **Catálogo Digital (`/catalogo`):** búsqueda en vivo, filtros por tipo (`producto` | `servicio`) y categoría, selector de moneda `NIO / USD`, estado vacío limpio cuando no hay ítems (cero datos inventados) y botón para agregar al cotizador.
+  - **Cotizador NIO/USD con carrito (`/cotizador`):** edición de cantidades, cambio de moneda, descuentos opcionales (`%` o monto fijo), cálculo en vivo con `calculateQuoteTotals` e IVA 15% por ítem, confirmación autoritativa vía `POST /api/quotes` y enlace dinámico `wa.me` con el resumen exacto.
+  - **Despliegue local en vivo:** servidor de desarrollo activo en `http://localhost:3000`.
+- **Verificación:**
+  - `npm test`: **8/8 passed**
+  - `npm run typecheck`: **0 errores**
+  - `npm run build`: **OK** (`/`, `/catalogo`, `/cotizador` y APIs compiladas)
+- **Archivos principales:** `src/app/layout.tsx`, `src/app/page.tsx`, `src/app/catalogo/page.tsx`, `src/app/cotizador/page.tsx`, `src/components/cart-provider.tsx`, `src/components/navbar.tsx`, `src/components/lead-form.tsx`, `src/components/catalog-client.tsx`, `src/components/quoter-client.tsx`.
+- **Estado:** Completada y corriendo localmente en `http://localhost:3000`.
+
+---
+
 ## [2026-12-18] — Fase 1 completada: Base técnica Next.js + SQLite + TDD + API Routes
 
 - **Tipo:** Implementación / Backend & Base Frontend

@@ -33,10 +33,10 @@
 
 ---
 
-## Fase 2 — Landing Comercial, Catálogo y Cotizador
-- [ ] **Landing Comercial (`/`)**: hero orientado a conversión, propuesta de valor editable desde Dashboard, acceso a catálogo/cotizador, CTA WhatsApp dinámico y formulario de captura.
-- [ ] **Catálogo Digital (`/catalogo`)**: búsqueda, filtros por tipo/categoría, precios duales NIO/USD, estado vacío limpio cuando no hay ítems cargados.
-- [ ] **Cotizador NIO/USD con carrito (`/cotizador`)**: cantidades, moneda display, descuentos opcionales, IVA configurable por ítem, captura de lead, guardado automático en CRM y generación de enlace `wa.me` con resumen exacto.
+## Fase 2 — Landing Comercial, Catálogo y Cotizador *(Completada)*
+- [x] **Landing Comercial (`/`)**: hero orientado a conversión, propuesta de valor con marca dinámica, acceso a catálogo/cotizador, CTA WhatsApp dinámico y formulario de captura conectado a `/api/leads`.
+- [x] **Catálogo Digital (`/catalogo`)**: búsqueda, filtros por tipo/categoría, precios duales NIO/USD, estado vacío limpio cuando no hay ítems cargados.
+- [x] **Cotizador NIO/USD con carrito (`/cotizador`)**: cantidades, moneda display, descuentos opcionales, IVA configurable por ítem, captura de lead, guardado automático en CRM y generación de enlace `wa.me` con resumen exacto.
 
 ---
 
