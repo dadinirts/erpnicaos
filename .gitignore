@@ -1,0 +1,28 @@
+# Secretos y credenciales (NUNCA subir al repositorio)
+.env
+.env.*
+*.pem
+*.key
+*token*.txt
+*secret*
+
+# Dependencias y builds
+node_modules/
+dist/
+build/
+.next/
+out/
+coverage/
+
+# Cachés y logs
+*.log
+npm-debug.log*
+.cache/
+.turbo/
+
+# Sistema operativo e IDEs
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
