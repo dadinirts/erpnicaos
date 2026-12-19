@@ -45,10 +45,11 @@
   - `git init -b main` en el workspace, creación de `.gitignore` seguro (bloquea `.env*`, `*token*.txt`, claves, `node_modules/`, builds).
   - Primer commit local `efc8b43` (`chore: initial setup with local skills and secure .gitignore`) con 324 archivos.
   - Configuración limpia de remoto `origin` (`https://github.com/dadinirts/erpnicaos.git`, sin credenciales incrustadas).
-- **Incidencia detectada:**
-  - El `git push -u origin main` devolvió `403: Write access to repository not granted` porque el fine-grained PAT requiere el permiso `Contents: Read and write` (además de `Administration: Read and write`).
+- **Resolución:**
+  - Permiso `Contents: Read and write` habilitado en el token.
+  - `git push -u origin main` ejecutado con éxito (`efc8b43` y `1954b84` publicados en `origin/main` sin guardar el token en `.git/config`).
 - **Archivos:** `.gitignore`, `.git/` (local)
-- **Estado:** Repo creado; pendiente de `git push` cuando el token tenga `Contents: Read and write`.
+- **Estado:** Completado y sincronizado con GitHub.
 
 ---
 

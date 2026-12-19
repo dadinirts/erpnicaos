@@ -13,7 +13,7 @@
 - [x] Creación de documentación viva: `DEV_LOG.md` y `ROADMAP.md`.
 
 ## Bloqueo / Aprobación actual *(En curso)*
-- [ ] Confirmar permiso **`Contents: Read and write`** en el token de GitHub para completar `git push -u origin main`.
+- [x] Confirmar permiso **`Contents: Read and write`** en el token de GitHub y completar `git push -u origin main`.
 - [ ] Aprobación final de `SPEC.md` por parte del usuario antes de escribir código.
 - [ ] *(Opcional)* Cargar `Insumos_Empresa/` si se desea crear `.agents/skills/marca-[empresa]/SKILL.md` con guía de marca oficial.
 
