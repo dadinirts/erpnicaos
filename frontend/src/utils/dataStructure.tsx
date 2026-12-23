@@ -14,6 +14,7 @@ export const dataForRead = ({ fields, translate }: any) => {
       title: field.label ? field.label : key,
       dataIndex: field.dataIndex ? field.dataIndex.join('.') : key,
       isDate: field.type === 'date',
+      isImage: field.type === 'image',
     });
   });
 
@@ -188,6 +189,28 @@ export function dataForTable({ fields, translate, moneyFormatter, dateFormat }: 
               {selectedCountry?.icon && selectedCountry?.icon + ' '}
               {selectedCountry?.label && translate(selectedCountry.label)}
             </Tag>
+          );
+        },
+      },
+      image: {
+        title: field.label ? translate(field.label) : translate(key),
+        dataIndex: keyIndex,
+        render: (_: any, record: any) => {
+          const src = record[key];
+          if (!src) return <span style={{ color: '#bfbfbf' }}>—</span>;
+          return (
+            <img
+              src={src}
+              alt={record.name || key}
+              style={{
+                width: 40,
+                height: 40,
+                objectFit: 'cover',
+                borderRadius: 6,
+                border: '1px solid #f0f0f0',
+                display: 'block',
+              }}
+            />
           );
         },
       },

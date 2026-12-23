@@ -159,6 +159,7 @@ export const modelRegistry: Record<string, ModelConfig> = {
       'description',
       'categoryId',
       'price',
+      'salePrice',
       'costPrice',
       'stockQuantity',
       'reservedQuantity',

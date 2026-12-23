@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 import type { AuthenticatedRequest } from '@/types/common';
 import { prisma } from '@/config/prisma';
-import { extractId, withMongoCompat } from '@/utils/serialize';
+import { extractId, getEffectivePrice, withMongoCompat } from '@/utils/serialize';
 
 const createCRUDController = require('@/controllers/middlewaresControllers/createCRUDController');
 const { calculate } = require('@/helpers');
@@ -44,7 +44,7 @@ async function resolveOrderItems(items: MenuItemInput[]) {
       throw new Error(`Product not found: ${productId}`);
     }
     const quantity = Math.max(1, Number(raw.quantity) || 1);
-    let unitPrice = Number(product.price) || 0;
+    let unitPrice = getEffectivePrice(product);
     const modifiers: Array<{ group: string; option: string; priceDelta: number }> = [];
     const groups = Array.isArray(product.modifierGroups)
       ? (product.modifierGroups as Array<any>)
@@ -74,7 +74,7 @@ async function resolveOrderItems(items: MenuItemInput[]) {
       productId: product.id,
       itemName: product.name,
       quantity,
-      basePrice: Number(product.price) || 0,
+      basePrice: getEffectivePrice(product),
       price: unitPrice,
       total: lineTotal,
       modifiers,
@@ -449,7 +449,9 @@ function modelController() {
               id: p.id,
               name: p.name,
               description: p.description,
-              price: p.price,
+              price: getEffectivePrice(p),
+              regularPrice: p.price,
+              salePrice: p.salePrice ?? null,
               sku: p.sku,
               image: p.image || '',
               station: p.station || 'kitchen',

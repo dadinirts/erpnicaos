@@ -36,6 +36,24 @@ routesList.forEach(({ entity, controllerName }: { entity: string; controllerName
   routerApp(entity, controller);
 });
 
+// Product image management (local upload + cloud URL import)
+const rateLimit = require('express-rate-limit');
+const productImageController = require('@/controllers/appControllers/productController/image');
+const productImageLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 60,
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: (_req: Request, res: Response) =>
+    res.status(429).json({
+      success: false,
+      result: null,
+      message: 'Too many product image operations. Please try again later.',
+    }),
+});
+router.route('/product/upload-image').post(productImageLimiter, productImageController.uploadProductImage);
+router.route('/product/import-image').post(productImageLimiter, productImageController.importProductImage);
+
 // Custom routes for POS
 const pos = appControllers.posController;
 router.route('/pos/initialize-sample').post(catchErrors(pos.initializeSample));

@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 import type { AuthenticatedRequest } from '@/types/common';
 import { prisma } from '@/config/prisma';
-import { extractId, withMongoCompat } from '@/utils/serialize';
+import { extractId, getEffectivePrice, withMongoCompat } from '@/utils/serialize';
 
 const { calculate } = require('@/helpers');
 const stockService = require('@/services/stockService');
@@ -67,8 +67,8 @@ const update = async (req: Request, res: Response) => {
       if (product) {
         productId = product.id;
         itemName = itemName || product.name;
-        price = item.price !== undefined && item.price !== null ? Number(item.price) : product.price;
-        productSnapshot = { name: product.name, price: product.price };
+        price = item.price !== undefined && item.price !== null ? Number(item.price) : getEffectivePrice(product);
+        productSnapshot = { name: product.name, price: getEffectivePrice(product) };
       }
     }
 

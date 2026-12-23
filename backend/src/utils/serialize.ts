@@ -16,6 +16,15 @@ export function extractId(value: unknown): string | null {
   return null;
 }
 
+export function getEffectivePrice(product: { price?: unknown; salePrice?: unknown }): number {
+  const regular = Number(product?.price) || 0;
+  const rawSale = product?.salePrice;
+  if (rawSale === null || rawSale === undefined || rawSale === '') return regular;
+  const sale = Number(rawSale);
+  if (Number.isFinite(sale) && sale > 0 && sale < regular) return sale;
+  return regular;
+}
+
 /**
  * Recursively adds `_id` matching `id` on record objects and computes
  * `availableQuantity` on Product-like records so the frontend works unchanged.
@@ -52,6 +61,13 @@ export function withMongoCompat<T>(data: T): T {
     out.availableQuantity === undefined
   ) {
     out.availableQuantity = src.stockQuantity - src.reservedQuantity;
+  }
+
+  // Product pricing virtuals: regular `price` + optional `salePrice`
+  if (typeof src.price === 'number' && src.salePrice !== undefined && out.effectivePrice === undefined) {
+    const effectivePrice = getEffectivePrice({ price: src.price, salePrice: src.salePrice });
+    out.effectivePrice = effectivePrice;
+    out.onSale = effectivePrice < src.price;
   }
 
   return out as T;

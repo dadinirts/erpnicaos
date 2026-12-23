@@ -2,10 +2,13 @@
   position: sticky;
   top: 0;
   z-index: 90;
-  height: 64px !important;
+  min-height: 64px;
+  height: auto !important;
   line-height: normal !important;
-  padding: 0 24px !important;
-  background: var(--surface-card) !important;
+  padding: max(10px, env(safe-area-inset-top, 0px)) 24px 10px !important;
+  background: color-mix(in srgb, var(--surface-card) 88%, transparent) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border-subtle);
   display: flex;
   align-items: center;
@@ -84,7 +87,8 @@
 
 @media only screen and (max-width: 768px) {
   .app-header {
-    padding: 0 12px !important;
+    min-height: 58px;
+    padding: max(8px, env(safe-area-inset-top, 0px)) 12px 8px !important;
     gap: 8px;
   }
 
@@ -95,5 +99,103 @@
 
   .header-search-trigger {
     padding: 0 10px;
+    min-height: 40px;
+    min-width: 40px;
+    justify-content: center;
+  }
+}
+
+/* Mobile bottom navigation bar */
+.mobile-bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 95;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  align-items: center;
+  padding: 6px 6px max(8px, env(safe-area-inset-bottom, 0px));
+  background: color-mix(in srgb, var(--surface-card) 92%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-top: 1px solid var(--border-subtle);
+  box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.06);
+}
+
+.mobile-nav-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 48px;
+  padding: 4px 2px;
+  font-size: 10.5px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  border-radius: 10px;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.mobile-nav-btn .anticon {
+  font-size: 19px;
+}
+
+.mobile-nav-btn.is-active {
+  color: var(--brand-primary);
+}
+
+.mobile-nav-btn--pos {
+  color: var(--text-primary);
+}
+
+.mobile-nav-pos-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 28px;
+  border-radius: 99px;
+  background: var(--brand-primary);
+  color: #FFFFFF;
+  font-size: 16px;
+  box-shadow: 0 3px 10px rgba(0, 82, 165, 0.3);
+}
+
+/* Mobile PWA install banner */
+.pwa-mobile-banner {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+  z-index: 94;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
+}
+
+/* Responsive ERP line-item row */
+.erp-item-row {
+  position: relative;
+  margin-bottom: 12px;
+}
+
+@media only screen and (max-width: 768px) {
+  .erp-item-row {
+    padding: 14px;
+    border-radius: 12px;
+    border: 1px solid var(--border-subtle);
+    background: var(--surface-subtle);
   }
 }

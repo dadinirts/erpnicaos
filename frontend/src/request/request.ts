@@ -420,5 +420,29 @@ const request = {
       return errorHandler(error) as ApiResponse;
     }
   },
+
+  uploadProductImage: async (file: File): Promise<ApiResponse> => {
+    try {
+      includeToken();
+      const formData = new FormData();
+      formData.append('file', file);
+      const response = await axios.post('product/upload-image', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+      return response.data;
+    } catch (error) {
+      return errorHandler(error, { notifyOnFailed: false }) as ApiResponse;
+    }
+  },
+
+  importProductImage: async ({ url }: { url: string }): Promise<ApiResponse> => {
+    try {
+      includeToken();
+      const response = await axios.post('product/import-image', { url });
+      return response.data;
+    } catch (error) {
+      return errorHandler(error, { notifyOnFailed: false }) as ApiResponse;
+    }
+  },
 };
 export default request;

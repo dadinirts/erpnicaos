@@ -6,6 +6,7 @@ import useLanguage from '@/locale/useLanguage';
 import { useMoney, useDate } from '@/settings';
 import AutoCompleteAsync from '@/components/AutoCompleteAsync';
 import SelectAsync from '@/components/SelectAsync';
+import ImageUploadField from '@/components/ImageUploadField';
 import { generate as uniqueId } from 'shortid';
 
 import { countryList } from '@/utils/countryList';
@@ -280,6 +281,21 @@ function FormElement({ field, feedback, setFeedback }: any) {
     );
   };
 
+  const ImageComponent = () => (
+    <Form.Item
+      label={translate(field.label)}
+      name={field.name}
+      rules={[
+        {
+          required: field.required || false,
+          type: filedType[field.type] ?? 'any',
+        },
+      ]}
+    >
+      <ImageUploadField />
+    </Form.Item>
+  );
+
   const formItemComponent: Record<string, any> = {
     select: <SelectComponent />,
     selectWithTranslation: <SelectWithTranslationComponent />,
@@ -292,6 +308,7 @@ function FormElement({ field, feedback, setFeedback }: any) {
     array: <ArrayComponent />,
     country: <CountryComponent />,
     search: <SearchComponent />,
+    image: <ImageComponent />,
   };
 
   const compunedComponent: Record<string, any> = {

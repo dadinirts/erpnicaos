@@ -109,9 +109,25 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, categoryIcon, curren
         </Text>
 
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 'auto' }}>
-          <span style={{ fontWeight: 800, color: '#165DFF', fontSize: compact ? 13 : 15 }}>
-            {formatMoney(product.price, currency)}
+          <span style={{ display: 'flex', alignItems: 'baseline', gap: 6, flexWrap: 'wrap' }}>
+            <span style={{ fontWeight: 800, color: '#165DFF', fontSize: compact ? 13 : 15 }}>
+              {formatMoney(product.price, currency)}
+            </span>
+            {Boolean(product.regularPrice && Number(product.regularPrice) > Number(product.price)) && (
+              <Text
+                delete
+                type="secondary"
+                style={{ fontSize: compact ? 10 : 11, fontWeight: 500 }}
+              >
+                {formatMoney(Number(product.regularPrice), currency)}
+              </Text>
+            )}
           </span>
+          {Boolean(product.regularPrice && Number(product.regularPrice) > Number(product.price)) && (
+            <Tag color="red" style={{ marginInlineEnd: 0, marginLeft: 4 }}>
+              Oferta
+            </Tag>
+          )}
           {outOfStock ? (
             <Tag color="red" style={{ marginInlineEnd: 0 }}>
               86'd

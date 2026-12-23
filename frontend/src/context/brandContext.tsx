@@ -102,7 +102,14 @@ export function BrandProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', themeMode);
-  }, [themeMode]);
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute(
+        'content',
+        themeMode === 'dark' ? '#0F172A' : brand.primaryColor
+      );
+    }
+  }, [themeMode, brand.primaryColor]);
 
   const value = useMemo(
     () => ({ brand, setSetupBrand, themeMode, toggleThemeMode }),

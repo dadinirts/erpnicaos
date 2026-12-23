@@ -5,6 +5,11 @@ export const fields = {
   },
   sku: {
     type: 'string',
+    label: 'SKU',
+  },
+  image: {
+    type: 'image',
+    label: 'Imagen',
   },
   description: {
     type: 'textarea',
@@ -16,13 +21,20 @@ export const fields = {
     searchFields: 'name',
     outputValue: '_id',
     dataIndex: ['category', 'name'],
+    label: 'Categoría',
   },
   price: {
     type: 'currency',
     required: true,
+    label: 'Precio regular',
+  },
+  salePrice: {
+    type: 'currency',
+    label: 'Precio de oferta',
   },
   costPrice: {
     type: 'currency',
+    label: 'Costo',
   },
   stockQuantity: {
     type: 'number',

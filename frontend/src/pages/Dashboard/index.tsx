@@ -906,14 +906,17 @@ const Dashboard = () => {
       </div>
 
       {/* KPI Cards */}
-      <Row gutter={[16, 16]} style={{ marginBottom: 22 }}>
+      <Row gutter={[12, 12]} style={{ marginBottom: 22 }}>
         {stats.map((stat, index) => (
-          <Col key={index} xs={24} sm={12} lg={8} xxl={4}>
+          <Col key={index} xs={12} sm={12} lg={8} xxl={4}>
             <Card
               hoverable
               onClick={() => navigate(stat.to)}
-              style={{ height: '100%' }}
-              styles={{ body: { padding: 18 } }}
+              style={{
+                height: '100%',
+                borderTop: `3px solid ${stat.tint}`,
+              }}
+              styles={{ body: { padding: 16 } }}
             >
               <div
                 style={{

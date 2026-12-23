@@ -179,6 +179,7 @@ model Product {
   categoryId       String?
   category         ProductCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   price            Float            @default(0)
+  salePrice        Float?
   costPrice        Float            @default(0)
   stockQuantity    Float            @default(0)
   reservedQuantity Float            @default(0)

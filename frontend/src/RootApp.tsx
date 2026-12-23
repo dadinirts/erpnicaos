@@ -6,6 +6,7 @@ import { Provider } from 'react-redux';
 import store from '@/redux/store';
 import PageLoader from '@/components/PageLoader';
 import { BrandProvider } from '@/context/brandContext';
+import { PWAProvider } from '@/context/pwaContext';
 
 const CacaoErpOs = lazy(() => import('./apps/CacaoErpOs'));
 
@@ -14,9 +15,11 @@ export default function RoutApp() {
     <BrowserRouter>
       <Provider store={store}>
         <BrandProvider>
-          <Suspense fallback={<PageLoader />}>
-            <CacaoErpOs />
-          </Suspense>
+          <PWAProvider>
+            <Suspense fallback={<PageLoader />}>
+              <CacaoErpOs />
+            </Suspense>
+          </PWAProvider>
         </BrandProvider>
       </Provider>
     </BrowserRouter>

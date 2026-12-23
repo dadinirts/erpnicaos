@@ -1,13 +1,12 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Button, Drawer, Layout, Menu } from 'antd';
+import { Drawer, Layout, Menu } from 'antd';
 import {
   SettingOutlined,
   CustomerServiceOutlined,
   ContainerOutlined,
   DashboardOutlined,
   CreditCardOutlined,
-  MenuOutlined,
   FileOutlined,
   ShopOutlined,
   WalletOutlined,
@@ -37,9 +36,30 @@ function resolveSelectedKey(pathname: string): string {
   return clean.split('/')[0];
 }
 
-export default function Navigation() {
+interface NavigationProps {
+  mobileOpen?: boolean;
+  onCloseMobile?: () => void;
+}
+
+export default function Navigation({ mobileOpen = false, onCloseMobile }: NavigationProps) {
   const { isMobile }: any = useResponsive();
-  return isMobile ? <MobileSidebar /> : <Sidebar />;
+  if (isMobile) {
+    return (
+      <Drawer
+        placement="left"
+        closable={false}
+        onClose={() => onCloseMobile?.()}
+        open={mobileOpen}
+        styles={{
+          wrapper: { width: 'min(272px, 84vw)' },
+          body: { padding: 0, background: 'var(--surface-sidebar)' },
+        }}
+      >
+        <Sidebar isMobile onNavigate={() => onCloseMobile?.()} />
+      </Drawer>
+    );
+  }
+  return <Sidebar />;
 }
 
 function Sidebar({ isMobile = false, onNavigate }: { isMobile?: boolean; onNavigate?: () => void }) {
@@ -177,7 +197,7 @@ function Sidebar({ isMobile = false, onNavigate }: { isMobile?: boolean; onNavig
       trigger={null}
       onCollapse={() => navMenu.collapse()}
       className="navigation"
-      width={248}
+      width={isMobile ? '100%' : 248}
       theme={themeMode}
     >
       <div
@@ -198,39 +218,5 @@ function Sidebar({ isMobile = false, onNavigate }: { isMobile?: boolean; onNavig
         style={{ paddingTop: 8, paddingBottom: 32 }}
       />
     </Sider>
-  );
-}
-
-function MobileSidebar() {
-  const [visible, setVisible] = useState(false);
-
-  return (
-    <>
-      <Button
-        type="text"
-        size="middle"
-        aria-label="Abrir menú de navegación"
-        icon={<MenuOutlined style={{ fontSize: 18 }} />}
-        onClick={() => setVisible(true)}
-        style={{
-          position: 'fixed',
-          top: 14,
-          left: 12,
-          zIndex: 95,
-          background: 'var(--surface-card)',
-          border: '1px solid var(--border-subtle)',
-        }}
-      />
-      <Drawer
-        width={256}
-        placement="left"
-        closable={false}
-        onClose={() => setVisible(false)}
-        open={visible}
-        styles={{ body: { padding: 0, background: 'var(--surface-sidebar)' } }}
-      >
-        <Sidebar isMobile onNavigate={() => setVisible(false)} />
-      </Drawer>
-    </>
   );
 }

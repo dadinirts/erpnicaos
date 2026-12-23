@@ -20,6 +20,7 @@ import { erp } from '@/redux/erp/actions';
 import { selectListItems } from '@/redux/erp/selectors';
 import { useErpContext } from '@/context/erp';
 import { useNavigate } from 'react-router-dom';
+import useResponsive from '@/hooks/useResponsive';
 import { DOWNLOAD_BASE_URL } from '@/config/serverApiConfig';
 
 function AddNewItem({ config }: any) {
@@ -44,7 +45,10 @@ export default function DataTable({ config, extra = [] }: any) {
   const { pagination, items: dataSource } = listResult;
   const { erpContextAction } = useErpContext();
   const { modal } = erpContextAction;
-  const [tableSize, setTableSize] = useState<TableProps<any>['size']>('middle');
+  const { isMobile }: any = useResponsive();
+  const [tableSize, setTableSize] = useState<TableProps<any>['size']>(
+    isMobile ? 'small' : 'middle'
+  );
 
   const navigate = useNavigate();
   const dispatch: any = useDispatch();
@@ -185,20 +189,23 @@ export default function DataTable({ config, extra = [] }: any) {
         style={{ padding: '4px 0 20px' }}
       />
 
-      <Table
-        size={tableSize}
-        columns={dataTableColumns}
-        rowKey={(item: any) => item._id}
-        dataSource={dataSource}
-        pagination={{
-          ...pagination,
-          showSizeChanger: true,
-          showTotal: (total: number) => `${total} registros`,
-        }}
-        loading={listIsLoading}
-        onChange={handelDataTableLoad}
-        scroll={{ x: 'max-content' }}
-      />
+      <div role="region" aria-label={String(DATATABLE_TITLE || entity)} tabIndex={0}>
+        <Table
+          size={tableSize}
+          columns={dataTableColumns}
+          rowKey={(item: any) => item._id}
+          dataSource={dataSource}
+          pagination={{
+            ...pagination,
+            showSizeChanger: !isMobile,
+            simple: isMobile,
+            showTotal: isMobile ? undefined : (total: number) => `${total} registros`,
+          }}
+          loading={listIsLoading}
+          onChange={handelDataTableLoad}
+          scroll={{ x: 'max-content' }}
+        />
+      </div>
     </>
   );
 }

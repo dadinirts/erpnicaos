@@ -28,9 +28,10 @@ export default function ReadItem({ config }: any) {
       const propsKey = props.dataIndex;
       const propsTitle = props.title;
       const isDate = props.isDate || false;
+      const isImage = props.isImage || false;
       let value = valueByString(currentResult, propsKey);
       value = isDate ? dayjs(value).format(dateFormat) : value;
-      list.push({ propsKey, label: propsTitle, value: value });
+      list.push({ propsKey, label: propsTitle, value: value, isImage });
     });
     setListState(list);
   }, [currentResult]);
@@ -47,7 +48,21 @@ export default function ReadItem({ config }: any) {
           <p> : </p>
         </Col>
         <Col className="gutter-row" span={14}>
-          <p>{item.value}</p>
+          {item.isImage && item.value ? (
+            <img
+              src={item.value}
+              alt={item.label}
+              style={{
+                maxWidth: '100%',
+                maxHeight: 140,
+                borderRadius: 6,
+                border: '1px solid #f0f0f0',
+                objectFit: 'contain',
+              }}
+            />
+          ) : (
+            <p>{item.value}</p>
+          )}
         </Col>
       </Row>
     );

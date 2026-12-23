@@ -1,86 +1,58 @@
 import { useState, useEffect } from 'react';
-import { Form, Input, InputNumber, Row, Col } from 'antd';
-
+import { Button, Form, Input, InputNumber, Row, Col } from 'antd';
 import { DeleteOutlined } from '@ant-design/icons';
 import { useMoney } from '@/settings';
 import calculate from '@/utils/calculate';
 import useLanguage from '@/locale/useLanguage';
-
+import useResponsive from '@/hooks/useResponsive';
 import { request } from '@/request';
-
 import AutoCompleteAsync from '@/components/AutoCompleteAsync';
 
 export default function ItemRow({ field, remove, current = null, form }: any) {
   const translate = useLanguage();
+  const { isMobile }: any = useResponsive();
   const [totalState, setTotal]: any = useState(undefined);
   const [price, setPrice]: any = useState(0);
   const [quantity, setQuantity]: any = useState(0);
 
-  // Auto-filled values when a product is selected
   const [autoFill, setAutoFill]: any = useState({ itemName: '', description: '', price: '' });
   const [productInfo, setProductInfo]: any = useState(null);
 
-  // Local controlled state for auto-fillable fields (synced to form)
   const [localItemName, setLocalItemName]: any = useState('');
   const [localDescription, setLocalDescription]: any = useState('');
   const [localPrice, setLocalPrice]: any = useState('');
 
   const money = useMoney();
-  const updateQt = (value: any) => {
-    setQuantity(value);
-  };
-  const updatePrice = (value: any) => {
-    setPrice(value);
-  };
+  const updateQt = (value: any) => setQuantity(value);
 
-  // Initialize from current (read/update mode)
   useEffect(() => {
     if (current) {
       const { items, invoice } = current;
-
-      if (invoice) {
-        const item = invoice[field.fieldKey];
-        if (item) {
-          setQuantity(item.quantity);
-          setPrice(item.price);
-          setAutoFill({
-            itemName: item.itemName || '',
-            description: item.description || '',
-            price: item.price || '',
-          });
-          setLocalItemName(item.itemName || '');
-          setLocalDescription(item.description || '');
-          setLocalPrice(item.price || '');
-        }
-      } else {
-        const item = items[field.fieldKey];
-        if (item) {
-          setQuantity(item.quantity);
-          setPrice(item.price);
-          setAutoFill({
-            itemName: item.itemName || '',
-            description: item.description || '',
-            price: item.price || '',
-          });
-          setLocalItemName(item.itemName || '');
-          setLocalDescription(item.description || '');
-          setLocalPrice(item.price || '');
-        }
+      const source = invoice || items;
+      const item = source ? source[field.fieldKey] : null;
+      if (item) {
+        setQuantity(item.quantity);
+        setPrice(item.price);
+        setAutoFill({
+          itemName: item.itemName || '',
+          description: item.description || '',
+          price: item.price || '',
+        });
+        setLocalItemName(item.itemName || '');
+        setLocalDescription(item.description || '');
+        setLocalPrice(item.price || '');
       }
     }
   }, [current]);
 
-  // Sync autoFill (from product selection) into local state
   useEffect(() => {
     setLocalItemName(autoFill.itemName || '');
     setLocalDescription(autoFill.description || '');
     setLocalPrice(autoFill.price || '');
   }, [autoFill]);
 
-  // Form.List exposes `field.name` as the row index; form APIs need the full path.
   const namePath = (key: any) => ['items', field.name, key];
 
-  // Sync local state to the form so submitted values include auto-filled data
   useEffect(() => {
     if (!form) return;
     form.setFieldValue(namePath('itemName'), localItemName || '');
@@ -93,7 +65,6 @@ export default function ItemRow({ field, remove, current = null, form }: any) {
     setTotal(currentTotal);
   }, [price, quantity]);
 
-  // Resolve selected product details and auto-fill itemName / price / description
   const handleProductChange = async (productId: any) => {
     if (!productId) {
       setAutoFill({ itemName: '', description: '', price: '' });
@@ -113,114 +84,152 @@ export default function ItemRow({ field, remove, current = null, form }: any) {
     try {
       const response = await request.read({ entity: 'product', id: productId });
       if (response && response.result) {
-        const product = (response.result as { _id?: string; name?: string; description?: string; price?: number }) ?? {};
+        const product =
+          (response.result as {
+            _id?: string;
+            name?: string;
+            description?: string;
+            price?: number;
+            salePrice?: number | null;
+            effectivePrice?: number;
+          }) ?? {};
+        const regularPrice = Number(product.price) || 0;
+        const salePrice =
+          product.salePrice === null || product.salePrice === undefined
+            ? null
+            : Number(product.salePrice);
+        const effectivePrice =
+          typeof product.effectivePrice === 'number'
+            ? product.effectivePrice
+            : salePrice !== null && salePrice > 0 && salePrice < regularPrice
+              ? salePrice
+              : regularPrice;
         setAutoFill({
           itemName: product.name || '',
           description: product.description || '',
-          price: String(product.price || 0),
+          price: String(effectivePrice),
         });
         setProductInfo(product);
         setLocalItemName(product.name || '');
         setLocalDescription(product.description || '');
-        setLocalPrice(String(product.price || 0));
-        setPrice(product.price || 0);
+        setLocalPrice(String(effectivePrice));
+        setPrice(effectivePrice);
         if (form) {
           form.setFieldValue(namePath('product'), product._id);
           form.setFieldValue(namePath('itemName'), product.name || '');
           form.setFieldValue(namePath('description'), product.description || '');
-          form.setFieldValue(namePath('price'), product.price || 0);
+          form.setFieldValue(namePath('price'), effectivePrice);
         }
       }
-    } catch (error) {
+    } catch {
       // ignore read errors; user can still type manually
     }
   };
 
   return (
-    <Row gutter={[12, 12]} style={{ position: 'relative' }}>
-      <Col className="gutter-row" span={4}>
-        <Form.Item
-          name={[field.name, 'product']}
-          label={translate('Product')}
-        >
-          <AutoCompleteAsync
-            entity={'product'}
-            displayLabels={['name', 'sku']}
-            searchFields={'name,sku'}
-            outputValue={'_id'}
-            placeholder={translate('Select product')}
-            onChange={handleProductChange}
-          />
-          {productInfo && productInfo.trackStock !== false && (
-            <div style={{ fontSize: 11, marginTop: 4 }}>
-              {`Available: ${productInfo.availableQuantity ?? productInfo.stockQuantity}`}
-              {productInfo.availableQuantity != null &&
-                productInfo.availableQuantity <= (productInfo.minStock || 0) &&
-                productInfo.availableQuantity > 0 && (
-                  <span style={{ color: '#faad14', marginLeft: 6 }}>⚠ Low stock</span>
+    <div className="erp-item-row">
+      <Row gutter={[10, 10]} align="top">
+        <Col xs={24} sm={12} md={4}>
+          <Form.Item
+            name={[field.name, 'product']}
+            label={isMobile ? translate('Product') : undefined}
+            style={{ marginBottom: 4 }}
+          >
+            <AutoCompleteAsync
+              entity="product"
+              displayLabels={['name', 'sku']}
+              searchFields="name,sku"
+              outputValue="_id"
+              placeholder={translate('Select product')}
+              onChange={handleProductChange}
+            />
+            {productInfo && productInfo.trackStock !== false && (
+              <div style={{ fontSize: 11, marginTop: 4, color: 'var(--text-muted)' }}>
+                {`Disponible: ${productInfo.availableQuantity ?? productInfo.stockQuantity}`}
+                {productInfo.availableQuantity != null &&
+                  productInfo.availableQuantity <= (productInfo.minStock || 0) &&
+                  productInfo.availableQuantity > 0 && (
+                    <span style={{ color: '#F59E0B', marginLeft: 6 }}>Bajo stock</span>
+                  )}
+                {productInfo.availableQuantity != null && productInfo.availableQuantity <= 0 && (
+                  <span style={{ color: '#EF4444', marginLeft: 6 }}>Agotado</span>
                 )}
-              {productInfo.availableQuantity != null &&
-                productInfo.availableQuantity <= 0 && (
-                  <span style={{ color: '#f5222d', marginLeft: 6 }}>⛔ Out of stock</span>
-                )}
-            </div>
-          )}
-        </Form.Item>
-      </Col>
-      <Col className="gutter-row" span={4}>
-        <Form.Item
-          name={[field.name, 'itemName']}
-          rules={[
-            {
-              required: true,
-              message: 'Missing itemName name',
-            },
-            {
-              pattern: /^(?!\s*$)[\s\S]+$/,
-              message: 'Item Name must contain alphanumeric or special characters',
-            },
-          ]}
-        >
-          <Input
-            placeholder="Item Name"
-            value={localItemName}
-            onChange={(e: any) => setLocalItemName(e.target.value)}
-          />
-        </Form.Item>
-      </Col>
-      <Col className="gutter-row" span={4}>
-        <Form.Item name={[field.name, 'description']}>
-          <Input
-            placeholder="description Name"
-            value={localDescription}
-            onChange={(e: any) => setLocalDescription(e.target.value)}
-          />
-        </Form.Item>
-      </Col>
-      <Col className="gutter-row" span={3}>
-        <Form.Item name={[field.name, 'quantity']} rules={[{ required: true }]}>
-          <InputNumber style={{ width: '100%' }} min={0} onChange={updateQt} />
-        </Form.Item>
-      </Col>
-      <Col className="gutter-row" span={4}>
-        <Form.Item name={[field.name, 'price']} rules={[{ required: true }]}>
-          <InputNumber
-            className="moneyInput"
-            onChange={(val: any) => {
-              setPrice(val);
-              setLocalPrice(val == null ? '' : String(val));
-            }}
-            min={0}
-            controls={false}
-            value={localPrice === '' ? undefined : Number(localPrice)}
-            addonAfter={money.currency_position === 'after' ? money.currency_symbol : undefined}
-            addonBefore={money.currency_position === 'before' ? money.currency_symbol : undefined}
-          />
-        </Form.Item>
-      </Col>
-      <Col className="gutter-row" span={5}>
-        <Form.Item name={[field.name, 'total']}>
-          <Form.Item>
+              </div>
+            )}
+          </Form.Item>
+        </Col>
+
+        <Col xs={24} sm={12} md={4}>
+          <Form.Item
+            name={[field.name, 'itemName']}
+            label={isMobile ? translate('Item') : undefined}
+            rules={[
+              { required: true, message: 'Ingresa el nombre del ítem' },
+              { pattern: /^(?!\s*$)[\s\S]+$/, message: 'Nombre inválido' },
+            ]}
+            style={{ marginBottom: 4 }}
+          >
+            <Input
+              placeholder={translate('Item')}
+              value={localItemName}
+              onChange={(e: any) => setLocalItemName(e.target.value)}
+            />
+          </Form.Item>
+        </Col>
+
+        <Col xs={24} sm={12} md={5}>
+          <Form.Item
+            name={[field.name, 'description']}
+            label={isMobile ? translate('Description') : undefined}
+            style={{ marginBottom: 4 }}
+          >
+            <Input
+              placeholder={translate('Description')}
+              value={localDescription}
+              onChange={(e: any) => setLocalDescription(e.target.value)}
+            />
+          </Form.Item>
+        </Col>
+
+        <Col xs={8} sm={4} md={3}>
+          <Form.Item
+            name={[field.name, 'quantity']}
+            label={isMobile ? translate('Quantity') : undefined}
+            rules={[{ required: true }]}
+            style={{ marginBottom: 4 }}
+          >
+            <InputNumber style={{ width: '100%' }} min={0} onChange={updateQt} />
+          </Form.Item>
+        </Col>
+
+        <Col xs={8} sm={8} md={3}>
+          <Form.Item
+            name={[field.name, 'price']}
+            label={isMobile ? translate('Price') : undefined}
+            rules={[{ required: true }]}
+            style={{ marginBottom: 4 }}
+          >
+            <InputNumber
+              className="moneyInput"
+              onChange={(val: any) => {
+                setPrice(val);
+                setLocalPrice(val == null ? '' : String(val));
+              }}
+              min={0}
+              controls={false}
+              value={localPrice === '' ? undefined : Number(localPrice)}
+              addonAfter={money.currency_position === 'after' ? money.currency_symbol : undefined}
+              addonBefore={money.currency_position === 'before' ? money.currency_symbol : undefined}
+            />
+          </Form.Item>
+        </Col>
+
+        <Col xs={8} sm={10} md={4}>
+          <Form.Item
+            name={[field.name, 'total']}
+            label={isMobile ? translate('Total') : undefined}
+            style={{ marginBottom: 4 }}
+          >
             <InputNumber
               readOnly
               className="moneyInput"
@@ -234,12 +243,20 @@ export default function ItemRow({ field, remove, current = null, form }: any) {
               }
             />
           </Form.Item>
-        </Form.Item>
-      </Col>
+        </Col>
 
-      <div style={{ position: 'absolute', right: '-20px', top: ' 5px' }}>
-        <DeleteOutlined onClick={() => remove(field.name)} />
-      </div>
-    </Row>
+        <Col xs={24} sm={2} md={1} style={{ display: 'flex', justifyContent: 'flex-end' }}>
+          <Button
+            type="text"
+            danger
+            icon={<DeleteOutlined />}
+            aria-label="Eliminar línea"
+            onClick={() => remove(field.name)}
+          >
+            {isMobile && 'Quitar'}
+          </Button>
+        </Col>
+      </Row>
+    </div>
   );
 }

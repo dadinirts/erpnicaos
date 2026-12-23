@@ -20,6 +20,7 @@ router.route('/:subPath/:directory/:file').get(function (req: Request, res: Resp
 
     const uploadCandidate = path.join(uploadPublicRoot, relativePath);
     if (isPathInside(uploadCandidate, uploadPublicRoot) && fs.existsSync(uploadCandidate)) {
+      res.setHeader('X-Content-Type-Options', 'nosniff');
       return res.sendFile(uploadCandidate);
     }
 

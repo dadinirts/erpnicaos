@@ -20,6 +20,7 @@ import useLanguage from '@/locale/useLanguage';
 import { dataForTable } from '@/utils/dataStructure';
 import { useMoney, useDate } from '@/settings';
 import { useCrudContext } from '@/context/crud';
+import useResponsive from '@/hooks/useResponsive';
 
 function AddNewItem({ config }: any) {
   const { crudContextAction } = useCrudContext();
@@ -45,7 +46,10 @@ export default function DataTable({ config, extra = [] }: any) {
   const translate = useLanguage();
   const { moneyFormatter } = useMoney();
   const { dateFormat } = useDate();
-  const [tableSize, setTableSize] = useState<TableProps<any>['size']>('middle');
+  const { isMobile }: any = useResponsive();
+  const [tableSize, setTableSize] = useState<TableProps<any>['size']>(
+    isMobile ? 'small' : 'middle'
+  );
 
   const items = [
     { label: translate('Show'), key: 'read', icon: <EyeOutlined /> },
@@ -170,7 +174,7 @@ export default function DataTable({ config, extra = [] }: any) {
             prefix={<SearchOutlined style={{ color: 'var(--text-muted)' }} />}
             placeholder={translate('search')}
             allowClear
-            style={{ width: 220 }}
+            style={{ width: isMobile ? '100%' : 220 }}
           />,
           <Dropdown
             key="density"
@@ -197,20 +201,23 @@ export default function DataTable({ config, extra = [] }: any) {
         style={{ padding: '4px 0 20px' }}
       />
 
-      <Table
-        size={tableSize}
-        columns={dataTableColumns}
-        rowKey={(item: any) => item._id}
-        dataSource={dataSource}
-        pagination={{
-          ...pagination,
-          showSizeChanger: true,
-          showTotal: (total: number) => `${total} registros`,
-        }}
-        loading={listIsLoading}
-        onChange={handelDataTableLoad}
-        scroll={{ x: 'max-content' }}
-      />
+      <div role="region" aria-label={String(DATATABLE_TITLE || entity)} tabIndex={0}>
+        <Table
+          size={tableSize}
+          columns={dataTableColumns}
+          rowKey={(item: any) => item._id}
+          dataSource={dataSource}
+          pagination={{
+            ...pagination,
+            showSizeChanger: !isMobile,
+            simple: isMobile,
+            showTotal: isMobile ? undefined : (total: number) => `${total} registros`,
+          }}
+          loading={listIsLoading}
+          onChange={handelDataTableLoad}
+          scroll={{ x: 'max-content' }}
+        />
+      </div>
     </>
   );
 }

@@ -8,6 +8,7 @@ import {
   UserOutlined,
   MenuFoldOutlined,
   MenuUnfoldOutlined,
+  MenuOutlined,
   SearchOutlined,
   PlusOutlined,
   MoonOutlined,
@@ -27,6 +28,7 @@ import { useBrand } from '@/context/brandContext';
 import useLanguage from '@/locale/useLanguage';
 import useResponsive from '@/hooks/useResponsive';
 import CommandPalette from '@/components/CommandPalette';
+import { PWAInstallButton } from '@/components/PWAInstallPrompt';
 
 const { Header } = Layout;
 
@@ -59,7 +61,11 @@ const ROUTE_LABELS: Record<string, string> = {
   finance_settings: 'Finanzas',
 };
 
-export default function HeaderContent() {
+export default function HeaderContent({
+  onOpenMobileMenu,
+}: {
+  onOpenMobileMenu?: () => void;
+}) {
   const currentAdmin: any = useSelector(selectCurrentAdmin);
   const translate = useLanguage();
   const navigate = useNavigate();
@@ -198,8 +204,15 @@ export default function HeaderContent() {
   return (
     <>
       <Header className="app-header">
-        <div className="header-left" style={{ paddingLeft: isMobile ? 42 : 0 }}>
-          {!isMobile && (
+        <div className="header-left">
+          {isMobile ? (
+            <Button
+              type="text"
+              aria-label="Abrir menú de navegación"
+              icon={<MenuOutlined style={{ fontSize: 18 }} />}
+              onClick={() => onOpenMobileMenu?.()}
+            />
+          ) : (
             <Tooltip title={isNavMenuClose ? 'Expandir menú' : 'Contraer menú'}>
               <Button
                 type="text"
@@ -211,11 +224,19 @@ export default function HeaderContent() {
           )}
           <Breadcrumb
             items={breadcrumbItems}
-            style={{ fontSize: 13, fontWeight: 500 }}
+            style={{
+              fontSize: 13,
+              fontWeight: 500,
+              overflow: 'hidden',
+              whiteSpace: 'nowrap',
+              textOverflow: 'ellipsis',
+            }}
           />
         </div>
 
         <div className="header-right">
+          <PWAInstallButton />
+
           <button
             type="button"
             className="header-search-trigger"

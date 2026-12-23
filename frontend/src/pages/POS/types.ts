@@ -18,6 +18,8 @@ export interface PosProduct {
   name: string;
   description?: string;
   price: number;
+  regularPrice?: number;
+  salePrice?: number | null;
   sku?: string;
   image?: string;
   station?: 'kitchen' | 'barista' | 'counter';

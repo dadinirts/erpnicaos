@@ -36,6 +36,10 @@
   box-sizing: border-box;
 }
 
+html {
+  scroll-padding-top: calc(64px + env(safe-area-inset-top, 0px));
+}
+
 html,
 body {
   margin: 0;
@@ -46,8 +50,35 @@ body {
   line-height: 1.5;
   background: var(--surface-canvas);
   color: var(--text-primary);
+  overflow-wrap: break-word;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3 {
+  text-wrap: balance;
+}
+
+p, li {
+  text-wrap: pretty;
+}
+
+img, video {
+  max-inline-size: 100%;
+  block-size: auto;
+}
+
+@media (max-width: 768px) {
+  html {
+    scroll-padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (pointer: coarse) {
+  button,
+  .ant-btn {
+    min-block-size: 40px;
+  }
 }
 
 .tabular-nums {
