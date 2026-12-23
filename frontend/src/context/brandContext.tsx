@@ -3,6 +3,8 @@ import { useSelector } from 'react-redux';
 import { selectCompanySettings } from '@/redux/settings/selectors';
 import { FILE_BASE_URL } from '@/config/serverApiConfig';
 
+export type ThemeMode = 'light' | 'dark';
+
 export interface BrandConfig {
   name: string;
   tagline: string;
@@ -17,6 +19,7 @@ export const DEFAULT_BRAND: BrandConfig = {
   logoUrl: '',
 };
 
+const THEME_STORAGE_KEY = 'cacao_theme_mode';
 const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
 
 export function normalizeHexColor(value: unknown): string {
@@ -34,33 +37,54 @@ export function resolveLogoUrl(rawLogo: unknown): string {
   return `${FILE_BASE_URL || ''}${trimmed}`;
 }
 
+function getInitialThemeMode(): ThemeMode {
+  if (typeof window === 'undefined') return 'light';
+  const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+  return saved === 'dark' ? 'dark' : 'light';
+}
+
 interface BrandContextValue {
   brand: BrandConfig;
   setSetupBrand: (partial: Partial<BrandConfig>) => void;
+  themeMode: ThemeMode;
+  toggleThemeMode: () => void;
 }
 
 const BrandContext = createContext<BrandContextValue>({
   brand: DEFAULT_BRAND,
   setSetupBrand: () => {},
+  themeMode: 'light',
+  toggleThemeMode: () => {},
 });
 
 export function BrandProvider({ children }: { children: ReactNode }) {
   const [setupBrand, setSetupBrandState] = useState<Partial<BrandConfig>>({});
+  const [themeMode, setThemeMode] = useState<ThemeMode>(getInitialThemeMode);
   const companySettings = useSelector(selectCompanySettings) as Record<string, unknown> | undefined;
 
   const setSetupBrand = (partial: Partial<BrandConfig>) => {
     setSetupBrandState((prev) => ({ ...prev, ...partial }));
   };
 
+  const toggleThemeMode = () => {
+    setThemeMode((prev) => {
+      const next: ThemeMode = prev === 'light' ? 'dark' : 'light';
+      if (typeof window !== 'undefined') {
+        window.localStorage.setItem(THEME_STORAGE_KEY, next);
+      }
+      return next;
+    });
+  };
+
   const brand = useMemo<BrandConfig>(() => {
     const rawName =
       typeof companySettings?.company_name === 'string' ? companySettings.company_name.trim() : '';
-    const validSettingsName =
-      rawName && rawName !== 'COMPANY Name' ? rawName : '';
+    const validSettingsName = rawName && rawName !== 'COMPANY Name' ? rawName : '';
 
     const name = validSettingsName || setupBrand.name?.trim() || DEFAULT_BRAND.name;
     const tagline =
-      (typeof companySettings?.company_tagline === 'string' && companySettings.company_tagline.trim()) ||
+      (typeof companySettings?.company_tagline === 'string' &&
+        companySettings.company_tagline.trim()) ||
       setupBrand.tagline?.trim() ||
       DEFAULT_BRAND.tagline;
     const primaryColor = normalizeHexColor(
@@ -76,7 +100,14 @@ export function BrandProvider({ children }: { children: ReactNode }) {
     document.documentElement.style.setProperty('--brand-primary', brand.primaryColor);
   }, [brand]);
 
-  const value = useMemo(() => ({ brand, setSetupBrand }), [brand]);
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', themeMode);
+  }, [themeMode]);
+
+  const value = useMemo(
+    () => ({ brand, setSetupBrand, themeMode, toggleThemeMode }),
+    [brand, themeMode]
+  );
 
   return <BrandContext.Provider value={value}>{children}</BrandContext.Provider>;
 }

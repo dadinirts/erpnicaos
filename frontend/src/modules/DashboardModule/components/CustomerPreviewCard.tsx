@@ -38,13 +38,11 @@ export default function CustomerPreviewCard({
                 title={translate('Active Customer')}
                 value={activeCustomer}
                 precision={2}
-                valueStyle={
-                  activeCustomer > 0
-                    ? { color: '#333' }
-                    : activeCustomer < 0
-                      ? { color: '#333' }
-                      : { color: '#000000' }
-                }
+                styles={{
+                  content: {
+                    color: activeCustomer > 0 ? '#10B981' : 'var(--text-primary)',
+                  },
+                }}
                 prefix={
                   activeCustomer > 0 ? (
                     <ArrowUpOutlined />

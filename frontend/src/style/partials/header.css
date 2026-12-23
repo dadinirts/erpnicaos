@@ -1,42 +1,99 @@
-.notification::-webkit-scrollbar {
-  width: 4px;
-  height: 60px;
-}
-.notification::-webkit-scrollbar-thumb {
-  background: #1b98f5;
-  border-radius: 4px;
-}
-.headerIcon {
-  position: relative;
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 90;
+  height: 64px !important;
+  line-height: normal !important;
+  padding: 0 24px !important;
+  background: var(--surface-card) !important;
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
 }
 
-.headerIcon.ant-avatar {
-  float: right;
-  margin-left: 10px;
-  margin-top: 15px;
-  color: #4f5d75;
-  background: transparent;
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
 }
-.headerIcon.ant-avatar :hover {
-  background: #fff;
-  box-shadow: 0px 0px 10px 4px rgba(150, 190, 238, 0.3);
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.header-search-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-subtle);
+  color: var(--text-muted);
   cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
 }
 
-.headerIcon .last {
-  margin-right: 30px;
+.header-search-trigger:hover {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+  background: var(--surface-card);
 }
 
 .profileDropdown {
   display: flex;
-  min-width: 200px;
+  align-items: center;
+  gap: 12px;
+  min-width: 220px;
+  padding: 4px 2px;
 }
+
 .profileDropdownInfo {
-  float: left;
-  display: inline;
-  padding-left: 15px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
 .profileDropdownInfo p {
   margin: 0;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.profileDropdownInfo p:first-child {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.profileDropdownInfo p:last-child {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+@media only screen and (max-width: 768px) {
+  .app-header {
+    padding: 0 12px !important;
+    gap: 8px;
+  }
+
+  .header-search-label,
+  .header-search-trigger .kbd-hint {
+    display: none;
+  }
+
+  .header-search-trigger {
+    padding: 0 10px;
+  }
 }

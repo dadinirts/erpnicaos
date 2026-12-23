@@ -1,12 +1,58 @@
-import React, { useEffect, useState } from 'react';
-import { Row, Col, Card, Statistic, Spin, Alert, Select, Space, Typography, Tabs, Button, Empty, Tag, Divider } from 'antd';
-const { TabPane } = Tabs;
-import { DollarOutlined, FileTextOutlined, ShoppingCartOutlined, UserOutlined, ExclamationCircleOutlined, DownOutlined, UpOutlined, StockOutlined, CreditCardOutlined, TeamOutlined, ShoppingOutlined, BarChartOutlined, LineChartOutlined, PieChartOutlined, SyncOutlined } from '@ant-design/icons';
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import {
+  Row,
+  Col,
+  Card,
+  Statistic,
+  Skeleton,
+  Alert,
+  Typography,
+  Tabs,
+  Button,
+  Empty,
+  Tag,
+  Divider,
+  Progress,
+  Space,
+} from 'antd';
+import {
+  DollarOutlined,
+  FileTextOutlined,
+  ShoppingCartOutlined,
+  UserOutlined,
+  ExclamationCircleOutlined,
+  ArrowDownOutlined,
+  ArrowUpOutlined,
+  StockOutlined,
+  CreditCardOutlined,
+  TeamOutlined,
+  ShoppingOutlined,
+  BarChartOutlined,
+  LineChartOutlined,
+  PieChartOutlined,
+  SyncOutlined,
+  PlusOutlined,
+  CoffeeOutlined,
+  CheckCircleOutlined,
+} from '@ant-design/icons';
+import {
+  AreaChart,
+  Area,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  PieChart,
+  Pie,
+  Cell,
+} from 'recharts';
 import { request } from '@/request';
 import useLanguage from '@/locale/useLanguage';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/redux/store';
+import { useBrand } from '@/context/brandContext';
 
 const { Title, Text } = Typography;
 
@@ -53,20 +99,21 @@ interface DashboardData {
   };
 }
 
-interface ChartDataItem {
-  name: string;
-  value: number;
-}
-
 const Dashboard = () => {
   const translate = useLanguage();
+  const navigate = useNavigate();
+  const { brand } = useBrand();
   const auth = useSelector((state: RootState) => state.auth);
-  const token = auth?.token;
+  const currentAdmin = (auth as any)?.current;
+  const token = (auth as any)?.token;
   const settings = useSelector((state: RootState) => state.settings);
   const currency = settings?.money_format_settings?.default_currency_code || 'USD';
 
   const [data, setData] = useState<DashboardData | null>(null);
-  const [revenueChart, setRevenueChart] = useState<{ labels: string[]; data: number[] }>({ labels: [], data: [] });
+  const [revenueChart, setRevenueChart] = useState<{ labels: string[]; data: number[] }>({
+    labels: [],
+    data: [],
+  });
   const [topProducts, setTopProducts] = useState<any[]>([]);
   const [lowStock, setLowStock] = useState<any>(null);
   const [inventoryValuation, setInventoryValuation] = useState<any>(null);
@@ -75,13 +122,10 @@ const Dashboard = () => {
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('overview');
 
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(amount);
-  };
+  const formatCurrency = (amount: number) =>
+    new Intl.NumberFormat('es-NI', { style: 'currency', currency }).format(amount || 0);
 
-  const formatNumber = (num: number) => {
-    return new Intl.NumberFormat('en-US').format(num);
-  };
+  const formatNumber = (num: number) => new Intl.NumberFormat('es-NI').format(num || 0);
 
   const fetchDashboardData = async () => {
     try {
@@ -105,7 +149,8 @@ const Dashboard = () => {
       ]);
 
       if (overviewRes.success) setData(overviewRes.result as DashboardData);
-      if (revenueChartRes.success) setRevenueChart(revenueChartRes.result as { labels: string[]; data: number[] });
+      if (revenueChartRes.success)
+        setRevenueChart(revenueChartRes.result as { labels: string[]; data: number[] });
       if (topProductsRes.success) setTopProducts(topProductsRes.result as any[]);
       if (lowStockRes.success) setLowStock(lowStockRes.result);
       if (inventoryValuationRes.success) setInventoryValuation(inventoryValuationRes.result);
@@ -122,17 +167,57 @@ const Dashboard = () => {
     fetchDashboardData();
   }, [token]);
 
+  const COLORS = [
+    brand.primaryColor,
+    '#0EA5E9',
+    '#10B981',
+    '#F59E0B',
+    '#8B4513',
+    '#6366F1',
+    '#14B8A6',
+    '#EF4444',
+  ];
+
+  const formattedDate = new Intl.DateTimeFormat('es-NI', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(new Date());
+
   if (loading) {
     return (
-      <div style={{ padding: 24, textAlign: 'center' }}>
-        <Spin size="large">{translate('loading')}</Spin>
+      <div>
+        <Skeleton active paragraph={{ rows: 1 }} style={{ maxWidth: 320, marginBottom: 24 }} />
+        <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
+          {Array.from({ length: 6 }).map((_, idx) => (
+            <Col key={idx} xs={24} sm={12} lg={8} xxl={4}>
+              <Card>
+                <Skeleton active paragraph={{ rows: 2 }} title={{ width: '60%' }} />
+              </Card>
+            </Col>
+          ))}
+        </Row>
+        <Card>
+          <Skeleton active paragraph={{ rows: 8 }} />
+        </Card>
       </div>
     );
   }
 
   if (!data) {
     return (
-      <Alert message={translate('failed_to_load_dashboard')} type="error" showIcon style={{ margin: 24 }} />
+      <Alert
+        message={translate('failed_to_load_dashboard')}
+        description="Verifica la conexión con el servidor y vuelve a intentarlo."
+        type="error"
+        showIcon
+        action={
+          <Button size="small" onClick={fetchDashboardData}>
+            {translate('refresh')}
+          </Button>
+        }
+      />
     );
   }
 
@@ -140,348 +225,757 @@ const Dashboard = () => {
     {
       title: translate('revenue_this_month'),
       value: formatCurrency(data.revenue.thisMonth),
-      icon: <DollarOutlined style={{ color: '#52c41a' }} />,
-      change: data.revenue.changePercent >= 0 ? `+${data.revenue.changePercent}%` : `${data.revenue.changePercent}%`,
-      changeIcon: data.revenue.changePercent >= 0 ? <UpOutlined /> : <DownOutlined />,
-      changeColor: data.revenue.changePercent >= 0 ? '#52c41a' : '#ff4d4f',
+      icon: <DollarOutlined />,
+      tint: '#10B981',
+      bg: 'rgba(16, 185, 129, 0.12)',
+      change:
+        data.revenue.changePercent >= 0
+          ? `+${data.revenue.changePercent}%`
+          : `${data.revenue.changePercent}%`,
+      positive: data.revenue.changePercent >= 0,
+      to: '/payment',
     },
     {
       title: translate('invoices_this_month'),
       value: formatNumber(data.invoices.thisMonth),
-      icon: <FileTextOutlined style={{ color: '#1890ff' }} />,
+      icon: <FileTextOutlined />,
+      tint: brand.primaryColor,
+      bg: 'rgba(0, 82, 165, 0.1)',
+      subTitle: `${data.invoices.thisWeek} esta semana`,
+      to: '/invoice',
     },
     {
       title: translate('outstanding_amount'),
       value: formatCurrency(data.outstanding.amount),
-      icon: <ShoppingCartOutlined style={{ color: '#faad14' }} />,
+      icon: <ShoppingCartOutlined />,
+      tint: '#F59E0B',
+      bg: 'rgba(245, 158, 11, 0.12)',
       subTitle: `${data.outstanding.count} ${translate('invoices')}`,
+      to: '/invoice',
     },
     {
       title: translate('overdue_amount'),
       value: formatCurrency(data.overdue.amount),
-      icon: <ExclamationCircleOutlined style={{ color: '#ff4d4f' }} />,
+      icon: <ExclamationCircleOutlined />,
+      tint: '#EF4444',
+      bg: 'rgba(239, 68, 68, 0.12)',
       subTitle: `${data.overdue.count} ${translate('invoices')}`,
+      to: '/invoice',
     },
     {
       title: translate('total_products'),
       value: formatNumber(data.products.total),
-      icon: <StockOutlined style={{ color: '#722ed1' }} />,
-      subTitle: `${data.products.lowStock} ${translate('low_stock')}, ${data.products.outOfStock} ${translate('out_of_stock')}`,
+      icon: <StockOutlined />,
+      tint: '#8B4513',
+      bg: 'rgba(139, 69, 19, 0.12)',
+      subTitle: `${data.products.lowStock} bajos · ${data.products.outOfStock} agotados`,
+      to: '/product',
     },
     {
       title: translate('total_customers'),
       value: formatNumber(data.customers.total),
-      icon: <UserOutlined style={{ color: '#13c2c2' }} />,
+      icon: <UserOutlined />,
+      tint: '#0EA5E9',
+      bg: 'rgba(14, 165, 233, 0.12)',
       subTitle: `+${data.customers.newThisMonth} ${translate('this_month')}`,
+      to: '/customer',
     },
   ];
 
-  const COLORS = ['#52008c', '#1890ff', '#52c41a', '#faad14', '#f5222d', '#722ed1', '#13c2c2', '#eb2f96'];
+  const chartData = revenueChart.labels.map((label, i) => ({
+    name: label,
+    value: revenueChart.data[i],
+  }));
+
+  const tabItems = [
+    {
+      key: 'overview',
+      label: (
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+          <BarChartOutlined />
+          {translate('overview')}
+        </span>
+      ),
+      children: (
+        <div style={{ paddingTop: 8 }}>
+          <Card
+            title={
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                <LineChartOutlined style={{ color: brand.primaryColor }} />
+                {translate('revenue_trend')}
+              </span>
+            }
+            style={{ marginBottom: 16 }}
+          >
+            <div style={{ height: 300 }}>
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={chartData}>
+                  <defs>
+                    <linearGradient id="cacaoRevenueGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor={brand.primaryColor} stopOpacity={0.28} />
+                      <stop offset="95%" stopColor={brand.primaryColor} stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border-subtle)" vertical={false} />
+                  <XAxis dataKey="name" stroke="var(--text-muted)" fontSize={12} tickLine={false} />
+                  <YAxis
+                    stroke="var(--text-muted)"
+                    fontSize={12}
+                    tickLine={false}
+                    axisLine={false}
+                    tickFormatter={(v) => formatCurrency(v)}
+                  />
+                  <Tooltip
+                    contentStyle={{
+                      background: 'var(--surface-card)',
+                      border: '1px solid var(--border-subtle)',
+                      borderRadius: 10,
+                      color: 'var(--text-primary)',
+                    }}
+                    formatter={(value: number) => [formatCurrency(value), translate('revenue')]}
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey="value"
+                    stroke={brand.primaryColor}
+                    strokeWidth={2.5}
+                    fillOpacity={1}
+                    fill="url(#cacaoRevenueGrad)"
+                    activeDot={{ r: 5 }}
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+          </Card>
+
+          <Row gutter={[16, 16]}>
+            <Col xs={24} lg={12}>
+              <Card
+                title={
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                    <ShoppingOutlined style={{ color: brand.primaryColor }} />
+                    {translate('top_products')}
+                  </span>
+                }
+                style={{ height: '100%' }}
+              >
+                {topProducts.length === 0 ? (
+                  <Empty
+                    image={Empty.PRESENTED_IMAGE_SIMPLE}
+                    description={translate('no_sales_data')}
+                    style={{ padding: 24 }}
+                  >
+                    <Button type="primary" size="small" onClick={() => navigate('/invoice/create')}>
+                      Crear factura
+                    </Button>
+                  </Empty>
+                ) : (
+                  <div>
+                    {topProducts.map((product, index) => (
+                      <div
+                        key={product._id}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          padding: '12px 0',
+                          borderBottom:
+                            index < topProducts.length - 1 ? '1px solid var(--border-subtle)' : 'none',
+                        }}
+                      >
+                        <div
+                          style={{
+                            width: 28,
+                            height: 28,
+                            borderRadius: 8,
+                            background: COLORS[index % COLORS.length],
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            color: '#fff',
+                            fontWeight: 700,
+                            fontSize: 12,
+                            marginRight: 12,
+                            flexShrink: 0,
+                          }}
+                        >
+                          {index + 1}
+                        </div>
+                        <div style={{ flex: 1, minWidth: 0 }}>
+                          <div
+                            style={{
+                              fontWeight: 600,
+                              whiteSpace: 'nowrap',
+                              overflow: 'hidden',
+                              textOverflow: 'ellipsis',
+                            }}
+                          >
+                            {product.name}
+                          </div>
+                          <Text type="secondary" style={{ fontSize: 12 }}>
+                            {product.totalQuantity} {translate('units_sold')}
+                          </Text>
+                        </div>
+                        <div style={{ textAlign: 'right' }}>
+                          <div
+                            className="tabular-nums"
+                            style={{ fontWeight: 700, color: brand.primaryColor }}
+                          >
+                            {formatCurrency(product.totalRevenue)}
+                          </div>
+                          <Text type="secondary" style={{ fontSize: 11 }}>
+                            {product.orderCount} {translate('orders')}
+                          </Text>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </Card>
+            </Col>
+
+            <Col xs={24} lg={12}>
+              <Card
+                title={
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                    <ExclamationCircleOutlined style={{ color: '#F59E0B' }} />
+                    {translate('low_stock_alerts')}
+                  </span>
+                }
+                style={{ height: '100%' }}
+              >
+                {lowStock && lowStock.summary.total > 0 ? (
+                  <div style={{ maxHeight: 380, overflow: 'auto' }}>
+                    {[
+                      { items: lowStock.outOfStock, label: translate('out_of_stock'), color: 'error' },
+                      { items: lowStock.critical, label: translate('critical'), color: 'warning' },
+                      { items: lowStock.warning, label: translate('warning'), color: 'processing' },
+                    ].map(
+                      (group) =>
+                        group.items.length > 0 && (
+                          <div key={group.label} style={{ marginBottom: 12 }}>
+                            <Tag color={group.color} style={{ marginBottom: 8 }}>
+                              {group.label} ({group.items.length})
+                            </Tag>
+                            {group.items.map((product: any) => (
+                              <div
+                                key={product._id}
+                                style={{
+                                  display: 'flex',
+                                  justifyContent: 'space-between',
+                                  alignItems: 'center',
+                                  padding: '8px 0',
+                                  borderBottom: '1px solid var(--border-subtle)',
+                                }}
+                              >
+                                <div style={{ minWidth: 0 }}>
+                                  <div style={{ fontWeight: 600 }}>{product.name}</div>
+                                  <Text type="secondary" style={{ fontSize: 12 }}>
+                                    {product.sku || 'Sin SKU'}
+                                  </Text>
+                                </div>
+                                <Text strong className="tabular-nums">
+                                  {product.availableQuantity} / {product.minStock} {product.unit}
+                                </Text>
+                              </div>
+                            ))}
+                          </div>
+                        )
+                    )}
+                  </div>
+                ) : (
+                  <div style={{ textAlign: 'center', padding: 36 }}>
+                    <CheckCircleOutlined style={{ fontSize: 38, color: '#10B981', marginBottom: 12 }} />
+                    <div>
+                      <Text type="secondary">{translate('all_products_stocked')}</Text>
+                    </div>
+                  </div>
+                )}
+              </Card>
+            </Col>
+          </Row>
+        </div>
+      ),
+    },
+    {
+      key: 'analytics',
+      label: (
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+          <PieChartOutlined />
+          {translate('analytics')}
+        </span>
+      ),
+      children: (
+        <div style={{ paddingTop: 8 }}>
+          <Row gutter={[16, 16]}>
+            <Col xs={24} lg={12}>
+              <Card
+                title={
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                    <DollarOutlined style={{ color: '#10B981' }} />
+                    {translate('inventory_valuation')}
+                  </span>
+                }
+                style={{ height: '100%' }}
+              >
+                {inventoryValuation ? (
+                  <>
+                    <Row gutter={[16, 16]}>
+                      <Col span={12}>
+                        <Statistic
+                          title={translate('cost_value')}
+                          value={formatCurrency(inventoryValuation.summary.totalCostValue)}
+                          styles={{ content: { fontSize: 20, fontWeight: 700 } }}
+                        />
+                      </Col>
+                      <Col span={12}>
+                        <Statistic
+                          title={translate('retail_value')}
+                          value={formatCurrency(inventoryValuation.summary.totalRetailValue)}
+                          styles={{ content: { fontSize: 20, fontWeight: 700 } }}
+                        />
+                      </Col>
+                      <Col span={12}>
+                        <Statistic
+                          title={translate('potential_profit')}
+                          value={formatCurrency(inventoryValuation.summary.potentialProfit)}
+                          styles={{ content: { fontSize: 20, fontWeight: 700, color: '#10B981' } }}
+                        />
+                      </Col>
+                      <Col span={12}>
+                        <Statistic
+                          title={translate('margin')}
+                          value={`${inventoryValuation.summary.marginPercent}%`}
+                          styles={{
+                            content: { fontSize: 20, fontWeight: 700, color: brand.primaryColor },
+                          }}
+                        />
+                      </Col>
+                    </Row>
+                    <Divider />
+                    <div style={{ height: 260 }}>
+                      <ResponsiveContainer width="100%" height="100%">
+                        <PieChart>
+                          <Pie
+                            data={Object.entries(inventoryValuation.byCategory).map(
+                              ([name, item]: [string, any], i) => ({
+                                name,
+                                value: item.retailValue,
+                                color: COLORS[i % COLORS.length],
+                              })
+                            )}
+                            cx="50%"
+                            cy="50%"
+                            innerRadius={58}
+                            outerRadius={92}
+                            paddingAngle={3}
+                            dataKey="value"
+                            nameKey="name"
+                          >
+                            {Object.entries(inventoryValuation.byCategory).map((_, i) => (
+                              <Cell key={`cell-${i}`} fill={COLORS[i % COLORS.length]} />
+                            ))}
+                          </Pie>
+                          <Tooltip
+                            formatter={(value: number) => [
+                              formatCurrency(value),
+                              translate('retail_value'),
+                            ]}
+                          />
+                        </PieChart>
+                      </ResponsiveContainer>
+                    </div>
+                  </>
+                ) : (
+                  <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
+                )}
+              </Card>
+            </Col>
+
+            <Col xs={24} lg={12}>
+              <Card
+                title={
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                    <CreditCardOutlined style={{ color: brand.primaryColor }} />
+                    {translate('payment_methods')}
+                  </span>
+                }
+                style={{ height: '100%' }}
+              >
+                {paymentBreakdown && paymentBreakdown.breakdown.length > 0 ? (
+                  <div>
+                    <div
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'baseline',
+                        marginBottom: 20,
+                        paddingBottom: 14,
+                        borderBottom: '1px solid var(--border-subtle)',
+                      }}
+                    >
+                      <Text type="secondary">{translate('total_collected')}</Text>
+                      <span
+                        className="tabular-nums"
+                        style={{ fontWeight: 700, fontSize: 22, color: brand.primaryColor }}
+                      >
+                        {formatCurrency(paymentBreakdown.total)}
+                      </span>
+                    </div>
+                    {paymentBreakdown.breakdown.map((item: any, index: number) => (
+                      <div key={item.method} style={{ marginBottom: 16 }}>
+                        <div
+                          style={{
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            marginBottom: 4,
+                          }}
+                        >
+                          <span style={{ fontWeight: 600 }}>{item.method}</span>
+                          <span className="tabular-nums" style={{ fontWeight: 600 }}>
+                            {formatCurrency(item.amount)}{' '}
+                            <Text type="secondary" style={{ fontSize: 12 }}>
+                              ({item.percentage}%)
+                            </Text>
+                          </span>
+                        </div>
+                        <Progress
+                          percent={Number(item.percentage) || 0}
+                          strokeColor={COLORS[index % COLORS.length]}
+                          showInfo={false}
+                          size="small"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <Empty
+                    image={Empty.PRESENTED_IMAGE_SIMPLE}
+                    description={translate('no_payment_data')}
+                    style={{ padding: 32 }}
+                  />
+                )}
+              </Card>
+            </Col>
+          </Row>
+
+          <Card
+            title={
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                <TeamOutlined style={{ color: brand.primaryColor }} />
+                {translate('top_customers')}
+              </span>
+            }
+            style={{ marginTop: 16 }}
+          >
+            {topCustomers.length > 0 ? (
+              topCustomers.map((customer: any, index: number) => (
+                <div
+                  key={customer._id}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    padding: '12px 0',
+                    borderBottom:
+                      index < topCustomers.length - 1 ? '1px solid var(--border-subtle)' : 'none',
+                  }}
+                >
+                  <div
+                    style={{
+                      width: 30,
+                      height: 30,
+                      borderRadius: 8,
+                      background: COLORS[index % COLORS.length],
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      color: '#fff',
+                      fontWeight: 700,
+                      fontSize: 12,
+                      marginRight: 12,
+                    }}
+                  >
+                    {index + 1}
+                  </div>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontWeight: 600 }}>
+                      {customer.name || translate('unknown_customer')}
+                    </div>
+                    <Text type="secondary" style={{ fontSize: 12 }}>
+                      {customer.email || customer.phone || ''}
+                    </Text>
+                  </div>
+                  <div style={{ textAlign: 'right' }}>
+                    <div
+                      className="tabular-nums"
+                      style={{ fontWeight: 700, color: brand.primaryColor }}
+                    >
+                      {formatCurrency(customer.totalSpent)}
+                    </div>
+                    <Text type="secondary" style={{ fontSize: 11 }}>
+                      {customer.orderCount} {translate('orders')}
+                    </Text>
+                  </div>
+                </div>
+              ))
+            ) : (
+              <Empty
+                image={Empty.PRESENTED_IMAGE_SIMPLE}
+                description={translate('no_customer_data')}
+                style={{ padding: 24 }}
+              >
+                <Button type="primary" size="small" onClick={() => navigate('/customer')}>
+                  Ir a clientes
+                </Button>
+              </Empty>
+            )}
+          </Card>
+        </div>
+      ),
+    },
+    {
+      key: 'activity',
+      label: (
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+          <ShoppingCartOutlined />
+          {translate('recent_activity')}
+        </span>
+      ),
+      children: (
+        <div style={{ paddingTop: 8 }}>
+          <Row gutter={[16, 16]}>
+            <Col xs={24} lg={12}>
+              <Card
+                title={
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                    <FileTextOutlined style={{ color: brand.primaryColor }} />
+                    {translate('recent_invoices')}
+                  </span>
+                }
+              >
+                {data.recentActivity.invoices.length > 0 ? (
+                  data.recentActivity.invoices.map((invoice: any, idx: number) => (
+                    <div
+                      key={invoice._id}
+                      onClick={() => navigate(`/invoice/read/${invoice._id}`)}
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        padding: '12px 0',
+                        cursor: 'pointer',
+                        borderBottom:
+                          idx < data.recentActivity.invoices.length - 1
+                            ? '1px solid var(--border-subtle)'
+                            : 'none',
+                      }}
+                    >
+                      <div>
+                        <div style={{ fontWeight: 600 }}>
+                          #{invoice.number} — {invoice.client?.name || translate('unknown')}
+                        </div>
+                        <Text type="secondary" style={{ fontSize: 12 }}>
+                          {new Date(invoice.created).toLocaleDateString('es-NI')}
+                        </Text>
+                      </div>
+                      <Space size={8}>
+                        <span className="tabular-nums" style={{ fontWeight: 700 }}>
+                          {formatCurrency(invoice.total)}
+                        </span>
+                        <Tag
+                          color={
+                            invoice.paymentStatus === 'paid'
+                              ? 'success'
+                              : invoice.paymentStatus === 'partially'
+                                ? 'warning'
+                                : 'error'
+                          }
+                        >
+                          {translate(invoice.paymentStatus)}
+                        </Tag>
+                      </Space>
+                    </div>
+                  ))
+                ) : (
+                  <Empty
+                    image={Empty.PRESENTED_IMAGE_SIMPLE}
+                    description={translate('no_recent_invoices')}
+                    style={{ padding: 24 }}
+                  >
+                    <Button type="primary" size="small" onClick={() => navigate('/invoice/create')}>
+                      Crear primera factura
+                    </Button>
+                  </Empty>
+                )}
+              </Card>
+            </Col>
+
+            <Col xs={24} lg={12}>
+              <Card
+                title={
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                    <CreditCardOutlined style={{ color: '#10B981' }} />
+                    {translate('recent_payments')}
+                  </span>
+                }
+              >
+                {data.recentActivity.payments.length > 0 ? (
+                  data.recentActivity.payments.map((payment: any, idx: number) => (
+                    <div
+                      key={payment._id}
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        padding: '12px 0',
+                        borderBottom:
+                          idx < data.recentActivity.payments.length - 1
+                            ? '1px solid var(--border-subtle)'
+                            : 'none',
+                      }}
+                    >
+                      <div>
+                        <div style={{ fontWeight: 600 }}>
+                          #{payment.number} — {payment.client?.name || translate('unknown')}
+                        </div>
+                        <Text type="secondary" style={{ fontSize: 12 }}>
+                          {new Date(payment.created).toLocaleDateString('es-NI')}
+                        </Text>
+                      </div>
+                      <Space size={8}>
+                        <span
+                          className="tabular-nums"
+                          style={{ fontWeight: 700, color: '#10B981' }}
+                        >
+                          {formatCurrency(payment.amount)}
+                        </span>
+                        {payment.paymentMethod && <Tag>{payment.paymentMethod}</Tag>}
+                      </Space>
+                    </div>
+                  ))
+                ) : (
+                  <Empty
+                    image={Empty.PRESENTED_IMAGE_SIMPLE}
+                    description={translate('no_recent_payments')}
+                    style={{ padding: 24 }}
+                  />
+                )}
+              </Card>
+            </Col>
+          </Row>
+        </div>
+      ),
+    },
+  ];
 
   return (
-    <div className="dashboard-page" style={{ padding: 24, background: '#f5f5f5', minHeight: '100vh' }}>
-      {/* Header */}
-      <div style={{ marginBottom: 24, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+    <div className="dashboard-page">
+      {/* Executive Header */}
+      <div
+        style={{
+          marginBottom: 22,
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'flex-end',
+          flexWrap: 'wrap',
+          gap: 12,
+        }}
+      >
         <div>
-          <Title level={2} style={{ margin: 0 }}>{translate('dashboard')}</Title>
-          <Text type="secondary">{translate('dashboard_subtitle')}</Text>
+          <Title level={3} style={{ margin: 0, letterSpacing: '-0.02em' }}>
+            Hola, {currentAdmin?.name || 'Admin'}
+          </Title>
+          <Text type="secondary" style={{ textTransform: 'capitalize' }}>
+            {formattedDate}
+          </Text>
         </div>
-        <Button type="primary" icon={<SyncOutlined />} onClick={fetchDashboardData}>
-          {translate('refresh')}
-        </Button>
+        <Space wrap>
+          <Button icon={<SyncOutlined />} onClick={fetchDashboardData}>
+            {translate('refresh')}
+          </Button>
+          <Button icon={<CoffeeOutlined />} onClick={() => navigate('/pos')}>
+            POS
+          </Button>
+          <Button
+            type="primary"
+            icon={<PlusOutlined />}
+            onClick={() => navigate('/invoice/create')}
+          >
+            Nueva factura
+          </Button>
+        </Space>
       </div>
 
-      {/* Stats Cards */}
-      <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
+      {/* KPI Cards */}
+      <Row gutter={[16, 16]} style={{ marginBottom: 22 }}>
         {stats.map((stat, index) => (
-          <Col key={index} xs={24} sm={12} lg={8} xl={4}>
+          <Col key={index} xs={24} sm={12} lg={8} xxl={4}>
             <Card
-              style={{ borderRadius: 12, boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}
-              extra={<span style={{ fontSize: 24 }}>{stat.icon}</span>}
+              hoverable
+              onClick={() => navigate(stat.to)}
+              style={{ height: '100%' }}
+              styles={{ body: { padding: 18 } }}
             >
-              <Statistic
-                title={stat.title}
-                value={stat.value}
-                valueStyle={{ fontSize: 24, fontWeight: 600 }}
-                prefix={stat.change && (
-                  <span style={{ color: stat.changeColor, display: 'flex', alignItems: 'center', gap: 4, marginRight: 8 }}>
-                    {stat.changeIcon} {stat.change}
-                  </span>
-                )}
-              />
-              {stat.subTitle && <Text type="secondary" style={{ display: 'block', marginTop: 8, fontSize: 12 }}>{stat.subTitle}</Text>}
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'flex-start',
+                  marginBottom: 12,
+                }}
+              >
+                <Text type="secondary" style={{ fontSize: 12.5, fontWeight: 500 }}>
+                  {stat.title}
+                </Text>
+                <span
+                  style={{
+                    width: 32,
+                    height: 32,
+                    borderRadius: 9,
+                    background: stat.bg,
+                    color: stat.tint,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: 15,
+                    flexShrink: 0,
+                  }}
+                >
+                  {stat.icon}
+                </span>
+              </div>
+              <div
+                className="tabular-nums"
+                style={{
+                  fontSize: 22,
+                  fontWeight: 700,
+                  lineHeight: 1.2,
+                  color: 'var(--text-primary)',
+                  letterSpacing: '-0.02em',
+                }}
+              >
+                {stat.value}
+              </div>
+              {stat.change ? (
+                <div style={{ marginTop: 8 }}>
+                  <Tag
+                    color={stat.positive ? 'success' : 'error'}
+                    icon={stat.positive ? <ArrowUpOutlined /> : <ArrowDownOutlined />}
+                  >
+                    {stat.change}
+                  </Tag>
+                </div>
+              ) : stat.subTitle ? (
+                <Text type="secondary" style={{ display: 'block', marginTop: 8, fontSize: 12 }}>
+                  {stat.subTitle}
+                </Text>
+              ) : null}
             </Card>
           </Col>
         ))}
       </Row>
 
-      {/* Tabs for detailed views */}
-      <Tabs activeKey={activeTab} onChange={setActiveTab} animated={true} style={{ background: '#fff', borderRadius: 12, boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}>
-        <TabPane tab={<span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><BarChartOutlined /> {translate('overview')}</span>} key="overview">
-          <div style={{ padding: 24 }}>
-            {/* Revenue Chart */}
-            <Card title={<span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><LineChartOutlined /> {translate('revenue_trend')}</span>} style={{ marginBottom: 24, borderRadius: 8 }}>
-              <div style={{ height: 300 }}>
-                <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={revenueChart.labels.map((label, i) => ({ name: label, value: revenueChart.data[i] }))}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-                    <XAxis dataKey="name" stroke="#999" fontSize={12} />
-                    <YAxis stroke="#999" fontSize={12} tickFormatter={v => formatCurrency(v)} />
-                    <Tooltip formatter={(value: number) => [formatCurrency(value), translate('revenue')]} />
-                    <Line
-                      type="monotone"
-                      dataKey="value"
-                      stroke="#52008c"
-                      strokeWidth={2}
-                      dot={{ fill: '#52008c', strokeWidth: 2, r: 4 }}
-                      activeDot={{ r: 6 }}
-                    />
-                  </LineChart>
-                </ResponsiveContainer>
-              </div>
-            </Card>
-
-            {/* Top Products & Low Stock */}
-            <Row gutter={16}>
-              <Col xs={24} lg={12}>
-                <Card title={<span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><ShoppingOutlined /> {translate('top_products')}</span>} style={{ borderRadius: 8 }}>
-                  {topProducts.length === 0 ? (
-                    <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={translate('no_sales_data')} style={{ padding: 32 }} />
-                  ) : (
-                    <div style={{ maxHeight: 400, overflow: 'auto' }}>
-                      {topProducts.map((product, index) => (
-                        <div key={product._id} style={{ display: 'flex', alignItems: 'center', padding: '12px 0', borderBottom: index < topProducts.length - 1 ? '1px solid #f0f0f0' : 'none' }}>
-                          <div style={{ width: 28, height: 28, borderRadius: '50%', background: COLORS[index % COLORS.length], display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 600, fontSize: 12, marginRight: 12 }}>
-                            {index + 1}
-                          </div>
-                          <div style={{ flex: 1, minWidth: 0 }}>
-                            <div style={{ fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{product.name}</div>
-                            <Text type="secondary" style={{ fontSize: 12 }}>
-                              {product.totalQuantity} {translate('units_sold')} • {formatCurrency(product.totalRevenue)} {translate('revenue')}
-                            </Text>
-                          </div>
-                          <div style={{ textAlign: 'right' }}>
-                            <div style={{ fontWeight: 600, color: '#52008c' }}>{formatCurrency(product.totalRevenue)}</div>
-                            <Text type="secondary" style={{ fontSize: 11 }}>{product.orderCount} {translate('orders')}</Text>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </Card>
-              </Col>
-
-              <Col xs={24} lg={12}>
-                <Card title={<span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><ExclamationCircleOutlined /> {translate('low_stock_alerts')}</span>} style={{ borderRadius: 8 }}>
-                  {lowStock && lowStock.summary.total > 0 ? (
-                    <div style={{ maxHeight: 400, overflow: 'auto' }}>
-                      {[
-                        { items: lowStock.outOfStock, label: translate('out_of_stock'), color: '#ff4d4f', icon: <ExclamationCircleOutlined /> },
-                        { items: lowStock.critical, label: translate('critical'), color: '#faad14', icon: <ExclamationCircleOutlined style={{ color: '#faad14' }} /> },
-                        { items: lowStock.warning, label: translate('warning'), color: '#1890ff', icon: <ExclamationCircleOutlined style={{ color: '#1890ff' }} /> },
-                      ].map(group => group.items.length > 0 && (
-                        <div key={group.label}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 0 4px', color: group.color, fontWeight: 500, fontSize: 12, textTransform: 'uppercase' }}>
-                            {group.icon} {group.label} ({group.items.length})
-                          </div>
-                          {group.items.map((product: any) => (
-                            <div key={product._id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 0', borderBottom: '1px solid #f5f5f5' }}>
-                              <div style={{ minWidth: 0 }}>
-                                <div style={{ fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{product.name}</div>
-                                <Text type="secondary" style={{ fontSize: 11 }}>{product.sku || ''} • {product.category?.name || translate('uncategorized')}</Text>
-                              </div>
-                              <div style={{ display: 'flex', alignItems: 'center', gap: 12, textAlign: 'right' }}>
-                                <span style={{ fontWeight: 600, color: group.color }}>
-                                  {product.availableQuantity} / {product.minStock} {product.unit}
-                                </span>
-                                <span style={{ color: '#999', fontSize: 12 }}>{formatCurrency(product.stockQuantity * product.costPrice)}</span>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <div style={{ textAlign: 'center', padding: 32 }}>
-                      <ExclamationCircleOutlined style={{ fontSize: 48, color: '#52c41a', marginBottom: 16 }} />
-                      <Text type="secondary">{translate('all_products_stocked')}</Text>
-                    </div>
-                  )}
-                </Card>
-              </Col>
-            </Row>
-          </div>
-        </TabPane>
-
-        <TabPane tab={<span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><PieChartOutlined /> {translate('analytics')}</span>} key="analytics">
-          <div style={{ padding: 24 }}>
-            <Row gutter={16}>
-              <Col xs={24} lg={12}>
-                <Card title={<span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><DollarOutlined /> {translate('inventory_valuation')}</span>} style={{ borderRadius: 8, height: '100%' }}>
-                  {inventoryValuation && (
-                    <>
-                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 16, marginBottom: 24 }}>
-                        <Statistic title={translate('cost_value')} value={formatCurrency(inventoryValuation.summary.totalCostValue)} precision={2} />
-                        <Statistic title={translate('retail_value')} value={formatCurrency(inventoryValuation.summary.totalRetailValue)} precision={2} />
-                        <Statistic title={translate('potential_profit')} value={formatCurrency(inventoryValuation.summary.potentialProfit)} precision={2} valueStyle={{ color: '#52c41a' }} />
-                        <Statistic title={translate('margin')} value={`${inventoryValuation.summary.marginPercent}%`} valueStyle={{ color: '#1890ff' }} />
-                      </div>
-                      <Divider />
-                      <div style={{ height: 280 }}>
-                        <ResponsiveContainer width="100%" height="100%">
-                          <PieChart>
-                            <Pie
-                              data={Object.entries(inventoryValuation.byCategory).map(([name, data]: [string, any], i) => ({
-                                name,
-                                value: data.retailValue,
-                                color: COLORS[i % COLORS.length],
-                              }))}
-                              cx="50%"
-                              cy="50%"
-                              innerRadius={60}
-                              outerRadius={100}
-                              fill="#8884d8"
-                              paddingAngle={2}
-                              dataKey="value"
-                              nameKey="name"
-                              label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
-                            >
-                              {Object.entries(inventoryValuation.byCategory).map((_, i) => (
-                                <Cell key={`cell-${i}`} fill={COLORS[i % COLORS.length]} />
-                              ))}
-                            </Pie>
-                            <Tooltip formatter={(value: number) => [formatCurrency(value), translate('retail_value')]} />
-                          </PieChart>
-                        </ResponsiveContainer>
-                      </div>
-                    </>
-                  )}
-                </Card>
-              </Col>
-
-              <Col xs={24} lg={12}>
-                <Card title={<span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><CreditCardOutlined /> {translate('payment_methods')}</span>} style={{ borderRadius: 8, height: '100%' }}>
-                  {paymentBreakdown && paymentBreakdown.breakdown.length > 0 ? (
-                    <div style={{ maxHeight: 450, overflow: 'auto' }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 16, paddingBottom: 16, borderBottom: '1px solid #f0f0f0' }}>
-                        <span>{translate('total_collected')}</span>
-                        <span style={{ fontWeight: 600, fontSize: 18, color: '#52008c' }}>{formatCurrency(paymentBreakdown.total)}</span>
-                      </div>
-                      {paymentBreakdown.breakdown.map((item: any, index: number) => (
-                        <div key={item.method} style={{ display: 'flex', alignItems: 'center', padding: '12px 0', borderBottom: index < paymentBreakdown.breakdown.length - 1 ? '1px solid #f0f0f0' : 'none' }}>
-                          <div style={{ width: 12, height: 12, borderRadius: '50%', background: COLORS[index % COLORS.length], marginRight: 12 }} />
-                          <div style={{ flex: 1 }}>
-                            <div style={{ fontWeight: 500 }}>{item.method}</div>
-                            <Text type="secondary" style={{ fontSize: 12 }}>{item.count} {translate('transactions')}</Text>
-                          </div>
-                          <div style={{ textAlign: 'right' }}>
-                            <div style={{ fontWeight: 600 }}>{formatCurrency(item.amount)}</div>
-                            <Text type="secondary" style={{ fontSize: 11 }}>{item.percentage}%</Text>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={translate('no_payment_data')} style={{ padding: 32 }} />
-                  )}
-                </Card>
-              </Col>
-            </Row>
-
-            <Row gutter={16} style={{ marginTop: 16 }}>
-              <Col xs={24}>
-                <Card title={<span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><TeamOutlined /> {translate('top_customers')}</span>} style={{ borderRadius: 8 }}>
-                  {topCustomers.length > 0 ? (
-                    <div style={{ maxHeight: 350, overflow: 'auto' }}>
-                      {topCustomers.map((customer: any, index: number) => (
-                        <div key={customer._id} style={{ display: 'flex', alignItems: 'center', padding: '12px 0', borderBottom: index < topCustomers.length - 1 ? '1px solid #f0f0f0' : 'none' }}>
-                          <div style={{ width: 28, height: 28, borderRadius: '50%', background: COLORS[index % COLORS.length], display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 600, fontSize: 12, marginRight: 12 }}>
-                            {index + 1}
-                          </div>
-                          <div style={{ flex: 1, minWidth: 0 }}>
-                            <div style={{ fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{customer.name || translate('unknown_customer')}</div>
-                            <Text type="secondary" style={{ fontSize: 12 }}>
-                              {customer.email || ''} {customer.phone ? `• ${customer.phone}` : ''}
-                            </Text>
-                          </div>
-                          <div style={{ textAlign: 'right', marginRight: 16 }}>
-                            <div style={{ fontWeight: 600, color: '#52008c' }}>{formatCurrency(customer.totalSpent)}</div>
-                            <Text type="secondary" style={{ fontSize: 11 }}>{customer.orderCount} {translate('orders')}</Text>
-                          </div>
-                          <div style={{ textAlign: 'right', minWidth: 100 }}>
-                            <Text type="secondary" style={{ fontSize: 11 }}>
-                              {customer.lastOrder ? new Date(customer.lastOrder).toLocaleDateString() : '-'}
-                            </Text>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={translate('no_customer_data')} style={{ padding: 32 }} />
-                  )}
-                </Card>
-              </Col>
-            </Row>
-          </div>
-        </TabPane>
-
-        <TabPane tab={<span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><ShoppingCartOutlined /> {translate('recent_activity')}</span>} key="activity">
-          <div style={{ padding: 24 }}>
-            <Row gutter={16}>
-              <Col xs={24} lg={12}>
-                <Card title={<span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><FileTextOutlined /> {translate('recent_invoices')}</span>} style={{ borderRadius: 8 }}>
-                  {data.recentActivity.invoices.length > 0 ? (
-                    <div style={{ maxHeight: 500, overflow: 'auto' }}>
-                      {data.recentActivity.invoices.map((invoice: any) => (
-                        <div key={invoice._id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 0', borderBottom: '1px solid #f0f0f0' }}>
-                          <div>
-                            <div style={{ fontWeight: 500 }}>#{invoice.number} - {invoice.client?.name || translate('unknown')}</div>
-                            <Text type="secondary" style={{ fontSize: 12 }}>{new Date(invoice.created).toLocaleString()}</Text>
-                          </div>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 12, textAlign: 'right' }}>
-                            <span style={{ fontWeight: 600, color: '#52008c' }}>{formatCurrency(invoice.total)}</span>
-                            <Tag color={invoice.paymentStatus === 'paid' ? 'green' : invoice.paymentStatus === 'partially' ? 'gold' : 'red'}>
-                              {translate(invoice.paymentStatus)}
-                            </Tag>
-                            <Tag color={invoice.status === 'draft' ? 'default' : invoice.status === 'sent' ? 'blue' : invoice.status === 'cancelled' ? 'red' : 'green'}>
-                              {translate(invoice.status)}
-                            </Tag>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={translate('no_recent_invoices')} style={{ padding: 32 }} />
-                  )}
-                </Card>
-              </Col>
-
-              <Col xs={24} lg={12}>
-                <Card title={<span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><CreditCardOutlined /> {translate('recent_payments')}</span>} style={{ borderRadius: 8 }}>
-                  {data.recentActivity.payments.length > 0 ? (
-                    <div style={{ maxHeight: 500, overflow: 'auto' }}>
-                      {data.recentActivity.payments.map((payment: any) => (
-                        <div key={payment._id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 0', borderBottom: '1px solid #f0f0f0' }}>
-                          <div>
-                            <div style={{ fontWeight: 500 }}>{payment.number} - {payment.client?.name || translate('unknown')}</div>
-                            <Text type="secondary" style={{ fontSize: 12 }}>{new Date(payment.created).toLocaleString()}</Text>
-                          </div>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 12, textAlign: 'right' }}>
-                            <span style={{ fontWeight: 600, color: '#52c41a' }}>{formatCurrency(payment.amount)}</span>
-                            <Tag color="blue">{payment.paymentMethod}</Tag>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={translate('no_recent_payments')} style={{ padding: 32 }} />
-                  )}
-                </Card>
-              </Col>
-            </Row>
-          </div>
-        </TabPane>
-      </Tabs>
+      {/* Main Content Tabs */}
+      <Tabs activeKey={activeTab} onChange={setActiveTab} items={tabItems} />
     </div>
   );
 };

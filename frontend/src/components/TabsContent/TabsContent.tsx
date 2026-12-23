@@ -1,82 +1,43 @@
-import { Tabs, Row, Col } from 'antd';
+import { Tabs, Typography } from 'antd';
+import useResponsive from '@/hooks/useResponsive';
 
-const SettingsLayout = ({ children }: any) => {
-  return (
-    <Col className="gutter-row" order={0}>
-      <div className="whiteBox shadow" style={{ minHeight: '480px' }}>
-        <div className="pad40">{children}</div>
-      </div>
-    </Col>
-  );
-};
-
-const TopCard = ({ pageTitle }: any) => {
-  return (
-    <div
-      className="whiteBox shadow"
-      style={{
-        color: '#595959',
-        fontSize: 13,
-        height: '70px',
-        minHeight: 'auto',
-        marginBottom: '24px',
-      }}
-    >
-      <div className="pad20 strong" style={{ textAlign: 'center', justifyContent: 'center' }}>
-        <h2 style={{ color: '#22075e', marginBottom: 0, marginTop: 0 }}>{pageTitle}</h2>
-      </div>
-    </div>
-  );
-};
-
-const RightMenu = ({ children, pageTitle }: any) => {
-  return (
-    <Col
-      className="gutter-row"
-      xs={{ span: 24 }}
-      sm={{ span: 24 }}
-      md={{ span: 7 }}
-      lg={{ span: 6 }}
-      order={1}
-    >
-      <TopCard pageTitle={pageTitle} />
-      <div className="whiteBox shadow">
-        <div className="pad25" style={{ width: '100%', paddingBottom: 0 }}>
-          {children}
-        </div>
-      </div>
-    </Col>
-  );
-};
+const { Title, Text } = Typography;
 
 export default function TabsContent({ content, defaultActiveKey, pageTitle }: any) {
-  const items = content.map((item: any, index: any) => {
-    return {
-      key: item.key ? item.key : index + '_' + item.label.replace(/ /g, '_'),
-      label: (
-        <div style={{ display: 'flex', alignItems: 'center' }}>
-          {item.icon} <span style={{ paddingRight: 30 }}>{item.label}</span>
-        </div>
-      ),
-      children: <SettingsLayout>{item.children}</SettingsLayout>,
-    };
-  });
+  const { isMobile }: any = useResponsive();
 
-  const renderTabBar = (props: any, DefaultTabBar: any) => (
-    <RightMenu pageTitle={pageTitle}>
-      <DefaultTabBar {...props} />
-    </RightMenu>
-  );
+  const items = content.map((item: any, index: number) => ({
+    key: item.key ? item.key : `${index}_${item.label.replace(/ /g, '_')}`,
+    label: (
+      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+        {item.icon}
+        <span>{item.label}</span>
+      </span>
+    ),
+    children: (
+      <div style={{ padding: isMobile ? '12px 0' : '4px 8px 16px 20px', maxWidth: 720 }}>
+        {item.children}
+      </div>
+    ),
+  }));
 
   return (
-    <Row gutter={[24, 24]} className="tabContent">
-      <Tabs
-        tabPosition="right"
-        defaultActiveKey={defaultActiveKey}
-        hideAdd={true}
-        items={items}
-        renderTabBar={renderTabBar}
-      />
-    </Row>
+    <div>
+      <div style={{ marginBottom: 20 }}>
+        <Title level={3} style={{ margin: 0, letterSpacing: '-0.02em' }}>
+          {pageTitle}
+        </Title>
+        <Text type="secondary">
+          Personaliza la identidad de marca, parámetros regionales y configuración financiera.
+        </Text>
+      </div>
+      <div className="whiteBox shadow layoutPadding settings-tabs">
+        <Tabs
+          tabPlacement={isMobile ? 'top' : 'start'}
+          defaultActiveKey={defaultActiveKey}
+          items={items}
+        />
+      </div>
+    </div>
   );
 }

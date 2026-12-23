@@ -170,8 +170,8 @@ const POSTables: React.FC = () => {
       <Card style={{ borderRadius: 12, marginBottom: 16 }}>
         <Space size={48} wrap>
           <Statistic title="Tables" value={tables.length} />
-          <Statistic title="Available" value={available} valueStyle={{ color: '#52c41a' }} />
-          <Statistic title="Occupied" value={occupied} valueStyle={{ color: '#fa8c16' }} />
+          <Statistic title="Available" value={available} styles={{ content: { color: '#10B981' } }} />
+          <Statistic title="Occupied" value={occupied} styles={{ content: { color: '#F59E0B' } }} />
           <Statistic title="Total seats" value={seats} />
         </Space>
       </Card>

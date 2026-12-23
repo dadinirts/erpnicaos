@@ -819,16 +819,25 @@ const POS: React.FC = () => {
                 return count > 0 ? <Badge count={count} size="small" /> : null;
               })()
             }
-          >
-            <Tabs.TabPane tab="Current Order" key="current">
-              <div style={{ flex: 1, minHeight: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
-                <CartPanel {...cartProps} />
-              </div>
-            </Tabs.TabPane>
-            <Tabs.TabPane tab="Order History" key="history">
-              <OrderHistoryPanel orders={historyOrders} heldOrders={heldOrders} currency={currency} onResume={resumeOrder} onView={handleViewOrder} onCancel={cancelHeld} />
-            </Tabs.TabPane>
-          </Tabs>
+            items={[
+              {
+                key: 'current',
+                label: 'Current Order',
+                children: (
+                  <div style={{ flex: 1, minHeight: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+                    <CartPanel {...cartProps} />
+                  </div>
+                ),
+              },
+              {
+                key: 'history',
+                label: 'Order History',
+                children: (
+                  <OrderHistoryPanel orders={historyOrders} heldOrders={heldOrders} currency={currency} onResume={resumeOrder} onView={handleViewOrder} onCancel={cancelHeld} />
+                ),
+              },
+            ]}
+          />
         </div>
       </div>
     );

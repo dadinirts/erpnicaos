@@ -32,7 +32,7 @@ export const fields = {
     type: 'array',
     fields: {
       name: { type: 'string', required: true },
-      color: { type: 'string', default: '#52008c' },
+      color: { type: 'string', default: '#0052A5' },
       icon: { type: 'string' },
       sortOrder: { type: 'number', default: 0 },
     },

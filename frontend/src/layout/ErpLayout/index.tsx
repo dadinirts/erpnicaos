@@ -1,7 +1,5 @@
 import { ErpContextProvider } from '@/context/erp';
-
 import { Layout } from 'antd';
-import { useSelector } from 'react-redux';
 
 const { Content } = Layout;
 
@@ -11,10 +9,10 @@ export default function ErpLayout({ children }: any) {
       <Content
         className="whiteBox shadow layoutPadding"
         style={{
-          margin: '30px auto',
+          margin: '0 auto',
           width: '100%',
-          maxWidth: '1100px',
-          minHeight: '600px',
+          maxWidth: '1280px',
+          minHeight: '540px',
         }}
       >
         {children}

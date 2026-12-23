@@ -1,30 +1,31 @@
-import React from 'react';
 import { Layout, Row, Col } from 'antd';
-
-import { useSelector } from 'react-redux';
-import { Content } from 'antd/lib/layout/layout';
 
 export default function AuthLayout({ sideContent, children }: any) {
   return (
-    <Layout>
-      <Row>
+    <Layout style={{ minHeight: '100vh', background: 'var(--surface-card)' }}>
+      <Row style={{ minHeight: '100vh' }}>
         <Col
-          xs={{ span: 0, order: 2 }}
-          sm={{ span: 0, order: 2 }}
-          md={{ span: 11, order: 1 }}
-          lg={{ span: 12, order: 1 }}
-          style={{
-            minHeight: '100vh',
-          }}
+          xs={{ span: 0 }}
+          sm={{ span: 0 }}
+          md={{ span: 11 }}
+          lg={{ span: 12 }}
+          style={{ minHeight: '100vh' }}
         >
           {sideContent}
         </Col>
         <Col
-          xs={{ span: 24, order: 1 }}
-          sm={{ span: 24, order: 1 }}
-          md={{ span: 13, order: 2 }}
-          lg={{ span: 12, order: 2 }}
-          style={{ background: '#FFF', minHeight: '100vh' }}
+          xs={{ span: 24 }}
+          sm={{ span: 24 }}
+          md={{ span: 13 }}
+          lg={{ span: 12 }}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            background: 'var(--surface-card)',
+            minHeight: '100vh',
+            padding: '24px 16px',
+          }}
         >
           {children}
         </Col>

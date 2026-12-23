@@ -1,28 +1,15 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Button, Drawer, Layout, Menu } from 'antd';
-
-import { useAppContext } from '@/context/appContext';
-
-import useLanguage from '@/locale/useLanguage';
-import BrandLogo from '@/components/BrandLogo';
-
-import useResponsive from '@/hooks/useResponsive';
-
 import {
   SettingOutlined,
   CustomerServiceOutlined,
   ContainerOutlined,
-  FileSyncOutlined,
   DashboardOutlined,
-  TagOutlined,
-  TagsOutlined,
-  UserOutlined,
   CreditCardOutlined,
   MenuOutlined,
   FileOutlined,
   ShopOutlined,
-  FilterOutlined,
   WalletOutlined,
   ReconciliationOutlined,
   ProductOutlined,
@@ -31,210 +18,218 @@ import {
   DatabaseOutlined,
   ShoppingOutlined,
   CoffeeOutlined,
-  PieChartOutlined,
 } from '@ant-design/icons';
+
+import { useAppContext } from '@/context/appContext';
+import { useBrand } from '@/context/brandContext';
+import useLanguage from '@/locale/useLanguage';
+import BrandLogo from '@/components/BrandLogo';
+import useResponsive from '@/hooks/useResponsive';
 
 const { Sider } = Layout;
 
-export default function Navigation() {
-  const { isMobile }: any = useResponsive();
-
-  return isMobile ? <MobileSidebar /> : <Sidebar collapsible={false} />;
+function resolveSelectedKey(pathname: string): string {
+  const clean = pathname.replace(/^\/+/, '');
+  if (!clean || clean === 'dashboard') return 'dashboard';
+  if (clean.startsWith('payment/mode')) return 'paymentMode';
+  if (clean.startsWith('settings')) return 'generalSettings';
+  if (clean.startsWith('pos')) return 'pos';
+  return clean.split('/')[0];
 }
 
-function Sidebar({ collapsible, isMobile = false }: any) {
-  let location = useLocation();
+export default function Navigation() {
+  const { isMobile }: any = useResponsive();
+  return isMobile ? <MobileSidebar /> : <Sidebar />;
+}
 
+function Sidebar({ isMobile = false, onNavigate }: { isMobile?: boolean; onNavigate?: () => void }) {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const translate = useLanguage();
+  const { themeMode } = useBrand();
   const { state: stateApp, appContextAction } = useAppContext();
   const { isNavMenuClose } = stateApp;
   const { navMenu } = appContextAction;
-  const [showLogoApp, setLogoApp]: any = useState(isNavMenuClose);
-  const [currentPath, setCurrentPath]: any = useState(location.pathname.slice(1));
-
-  const translate = useLanguage();
-  const navigate = useNavigate();
-
-  const items = [
-    {
-      key: 'dashboard',
-      icon: <DashboardOutlined />,
-      label: <Link to={'/dashboard'}>{translate('dashboard')}</Link>,
-    },
-    {
-      key: 'customer',
-      icon: <CustomerServiceOutlined />,
-      label: <Link to={'/customer'}>{translate('customers')}</Link>,
-    },
-    {
-      key: 'lead',
-      icon: <UserSwitchOutlined />,
-      label: <Link to={'/lead'}>{translate('leads')}</Link>,
-    },
-
-    {
-      key: 'salesorder',
-      icon: <ShoppingOutlined />,
-      label: <Link to={'/salesorder'}>{translate('sales_orders')}</Link>,
-    },
-    {
-      key: 'invoice',
-      icon: <ContainerOutlined />,
-      label: <Link to={'/invoice'}>{translate('invoices')}</Link>,
-    },
-    {
-      key: 'payment',
-      icon: <CreditCardOutlined />,
-      label: <Link to={'/payment'}>{translate('payments')}</Link>,
-    },
-    {
-      key: 'paymentMode',
-      label: <Link to={'/payment/mode'}>{translate('payments_mode')}</Link>,
-      icon: <WalletOutlined />,
-    },
-    {
-      key: 'taxes',
-      label: <Link to={'/taxes'}>{translate('taxes')}</Link>,
-      icon: <ShopOutlined />,
-    },
-    {
-      key: 'product',
-      icon: <ProductOutlined />,
-      label: <Link to={'/product'}>{translate('products')}</Link>,
-    },
-    {
-      key: 'productcategory',
-      label: <Link to={'/productcategory'}>{translate('products_category')}</Link>,
-      icon: <TeamOutlined />,
-    },
-    {
-      key: 'inventorystock',
-      label: <Link to={'/inventorystock'}>{translate('inventory_stock')}</Link>,
-      icon: <DatabaseOutlined />,
-    },
-    {
-      key: 'pos',
-      icon: <CoffeeOutlined />,
-      label: <Link to={'/pos'}>{translate('pos')}</Link>,
-    },
-    {
-      key: 'quote',
-      icon: <FileOutlined />,
-      label: <Link to={'/quote'}>{translate('quotes')}</Link>,
-    },
-    {
-      key: 'generalSettings',
-      label: <Link to={'/settings'}>{translate('settings')}</Link>,
-      icon: <SettingOutlined />,
-    },
-    {
-      key: 'about',
-      label: <Link to={'/about'}>{translate('about')}</Link>,
-      icon: <ReconciliationOutlined />,
-    },
-  ];
+  const [selectedKey, setSelectedKey] = useState(() => resolveSelectedKey(location.pathname));
 
   useEffect(() => {
-    if (location)
-      if (currentPath !== location.pathname) {
-        if (location.pathname === '/') {
-          setCurrentPath('dashboard');
-        } else setCurrentPath(location.pathname.slice(1));
-      }
-  }, [location, currentPath]);
+    setSelectedKey(resolveSelectedKey(location.pathname));
+  }, [location.pathname]);
 
-  useEffect(() => {
-    if (isNavMenuClose) {
-      setLogoApp(isNavMenuClose);
-    }
-    const timer = setTimeout(() => {
-      if (!isNavMenuClose) {
-        setLogoApp(isNavMenuClose);
-      }
-    }, 200);
-    return () => clearTimeout(timer);
-  }, [isNavMenuClose]);
-  const onCollapse = () => {
-    navMenu.collapse();
-  };
+  const collapsed = isMobile ? false : Boolean(isNavMenuClose);
+
+  const items = useMemo(
+    () => [
+      {
+        type: 'group' as const,
+        label: collapsed ? '' : 'Principal',
+        children: [
+          {
+            key: 'dashboard',
+            icon: <DashboardOutlined />,
+            label: <Link to="/dashboard">{translate('dashboard')}</Link>,
+          },
+        ],
+      },
+      {
+        type: 'group' as const,
+        label: collapsed ? '' : 'Comercial & CRM',
+        children: [
+          {
+            key: 'customer',
+            icon: <CustomerServiceOutlined />,
+            label: <Link to="/customer">{translate('customers')}</Link>,
+          },
+          {
+            key: 'lead',
+            icon: <UserSwitchOutlined />,
+            label: <Link to="/lead">{translate('leads')}</Link>,
+          },
+          {
+            key: 'quote',
+            icon: <FileOutlined />,
+            label: <Link to="/quote">{translate('quotes')}</Link>,
+          },
+          {
+            key: 'salesorder',
+            icon: <ShoppingOutlined />,
+            label: <Link to="/salesorder">{translate('sales_orders')}</Link>,
+          },
+        ],
+      },
+      {
+        type: 'group' as const,
+        label: collapsed ? '' : 'Finanzas',
+        children: [
+          {
+            key: 'invoice',
+            icon: <ContainerOutlined />,
+            label: <Link to="/invoice">{translate('invoices')}</Link>,
+          },
+          {
+            key: 'payment',
+            icon: <CreditCardOutlined />,
+            label: <Link to="/payment">{translate('payments')}</Link>,
+          },
+          {
+            key: 'paymentMode',
+            icon: <WalletOutlined />,
+            label: <Link to="/payment/mode">{translate('payments_mode')}</Link>,
+          },
+          {
+            key: 'taxes',
+            icon: <ShopOutlined />,
+            label: <Link to="/taxes">{translate('taxes')}</Link>,
+          },
+        ],
+      },
+      {
+        type: 'group' as const,
+        label: collapsed ? '' : 'Inventario & POS',
+        children: [
+          {
+            key: 'product',
+            icon: <ProductOutlined />,
+            label: <Link to="/product">{translate('products')}</Link>,
+          },
+          {
+            key: 'productcategory',
+            icon: <TeamOutlined />,
+            label: <Link to="/productcategory">{translate('products_category')}</Link>,
+          },
+          {
+            key: 'inventorystock',
+            icon: <DatabaseOutlined />,
+            label: <Link to="/inventorystock">{translate('inventory_stock')}</Link>,
+          },
+          {
+            key: 'pos',
+            icon: <CoffeeOutlined />,
+            label: <Link to="/pos">{translate('pos')}</Link>,
+          },
+        ],
+      },
+      {
+        type: 'group' as const,
+        label: collapsed ? '' : 'Sistema',
+        children: [
+          {
+            key: 'generalSettings',
+            icon: <SettingOutlined />,
+            label: <Link to="/settings">{translate('settings')}</Link>,
+          },
+          {
+            key: 'about',
+            icon: <ReconciliationOutlined />,
+            label: <Link to="/about">{translate('about')}</Link>,
+          },
+        ],
+      },
+    ],
+    [collapsed, translate]
+  );
 
   return (
     <Sider
-      collapsible={collapsible}
-      collapsed={collapsible ? isNavMenuClose : collapsible}
-      onCollapse={onCollapse}
+      collapsible={!isMobile}
+      collapsed={collapsed}
+      collapsedWidth={72}
+      trigger={null}
+      onCollapse={() => navMenu.collapse()}
       className="navigation"
-      width={256}
-      style={{
-        overflow: 'auto',
-        height: '100vh',
-
-        position: isMobile ? 'absolute' : 'relative',
-        bottom: '20px',
-        ...(!isMobile && {
-          // border: 'none',
-          ['left']: '20px',
-          top: '20px',
-          // borderRadius: '8px',
-        }),
-      }}
-      theme={'light'}
+      width={248}
+      theme={themeMode}
     >
       <div
-        className="logo"
-        onClick={() => navigate('/')}
-        style={{
-          cursor: 'pointer',
-          display: 'flex',
-          alignItems: 'center',
-          height: 'auto',
-          padding: '10px 12px',
-          margin: '12px 12px 18px',
+        className={`navigation-logo ${collapsed ? 'navigation-logo--compact' : ''}`}
+        onClick={() => {
+          navigate('/');
+          onNavigate?.();
         }}
       >
-        <BrandLogo compact={showLogoApp} size="sm" />
+        <BrandLogo compact={collapsed} size="sm" />
       </div>
       <Menu
-        items={items}
+        items={items as any}
         mode="inline"
-        theme={'light'}
-        selectedKeys={[currentPath]}
-        style={{
-          width: 256,
-        }}
+        theme={themeMode}
+        selectedKeys={[selectedKey]}
+        onClick={() => onNavigate?.()}
+        style={{ paddingTop: 8, paddingBottom: 32 }}
       />
     </Sider>
   );
 }
 
 function MobileSidebar() {
-  const [visible, setVisible]: any = useState(false);
-  const showDrawer = () => {
-    setVisible(true);
-  };
-  const onClose = () => {
-    setVisible(false);
-  };
+  const [visible, setVisible] = useState(false);
 
   return (
     <>
       <Button
         type="text"
-        size="large"
-        onClick={showDrawer}
-        className="mobile-sidebar-btn"
-        style={{ ['marginLeft']: 25 }}
-      >
-        <MenuOutlined style={{ fontSize: 18 }} />
-      </Button>
+        size="middle"
+        aria-label="Abrir menú de navegación"
+        icon={<MenuOutlined style={{ fontSize: 18 }} />}
+        onClick={() => setVisible(true)}
+        style={{
+          position: 'fixed',
+          top: 14,
+          left: 12,
+          zIndex: 95,
+          background: 'var(--surface-card)',
+          border: '1px solid var(--border-subtle)',
+        }}
+      />
       <Drawer
-        width={250}
-        // style={{ backgroundColor: 'rgba(255, 255, 255, 1)' }}
-        placement={'left'}
+        width={256}
+        placement="left"
         closable={false}
-        onClose={onClose}
+        onClose={() => setVisible(false)}
         open={visible}
+        styles={{ body: { padding: 0, background: 'var(--surface-sidebar)' } }}
       >
-        <Sidebar collapsible={false} isMobile={true} />
+        <Sidebar isMobile onNavigate={() => setVisible(false)} />
       </Drawer>
     </>
   );

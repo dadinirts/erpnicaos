@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import {
   EyeOutlined,
   EditOutlined,
@@ -7,12 +7,12 @@ import {
   RedoOutlined,
   PlusOutlined,
   EllipsisOutlined,
-  ArrowRightOutlined,
   ArrowLeftOutlined,
+  ColumnHeightOutlined,
 } from '@ant-design/icons';
-import { Dropdown, Table, Button } from 'antd';
+import { Dropdown, Table, Button, Tooltip } from 'antd';
+import type { TableProps } from 'antd';
 import PageHeader from '@/components/PageHeader';
-
 import AutoCompleteAsync from '@/components/AutoCompleteAsync';
 import { useSelector, useDispatch } from 'react-redux';
 import useLanguage from '@/locale/useLanguage';
@@ -20,19 +20,18 @@ import { erp } from '@/redux/erp/actions';
 import { selectListItems } from '@/redux/erp/selectors';
 import { useErpContext } from '@/context/erp';
 import { useNavigate } from 'react-router-dom';
-
 import { DOWNLOAD_BASE_URL } from '@/config/serverApiConfig';
 
 function AddNewItem({ config }: any) {
   const navigate = useNavigate();
   const { ADD_NEW_ENTITY, entity } = config;
 
-  const handleClick = () => {
-    navigate(`/${entity.toLowerCase()}/create`);
-  };
-
   return (
-    <Button onClick={handleClick} type="primary" icon={<PlusOutlined />}>
+    <Button
+      onClick={() => navigate(`/${entity.toLowerCase()}/create`)}
+      type="primary"
+      icon={<PlusOutlined />}
+    >
       {ADD_NEW_ENTITY}
     </Button>
   );
@@ -40,65 +39,40 @@ function AddNewItem({ config }: any) {
 
 export default function DataTable({ config, extra = [] }: any) {
   const translate = useLanguage();
-  let { entity, dataTableColumns, disableAdd = false, searchConfig } = config;
-
-  const { DATATABLE_TITLE } = config;
-
+  let { entity, dataTableColumns, disableAdd = false, searchConfig, DATATABLE_TITLE } = config;
   const { result: listResult, isLoading: listIsLoading }: any = useSelector(selectListItems);
-
   const { pagination, items: dataSource } = listResult;
-
   const { erpContextAction } = useErpContext();
   const { modal } = erpContextAction;
-
-  const items = [
-    {
-      label: translate('Show'),
-      key: 'read',
-      icon: <EyeOutlined />,
-    },
-    {
-      label: translate('Edit'),
-      key: 'edit',
-      icon: <EditOutlined />,
-    },
-    {
-      label: translate('Download'),
-      key: 'download',
-      icon: <FilePdfOutlined />,
-    },
-    ...extra,
-    {
-      type: 'divider',
-    },
-
-    {
-      label: translate('Delete'),
-      key: 'delete',
-      icon: <DeleteOutlined />,
-    },
-  ];
+  const [tableSize, setTableSize] = useState<TableProps<any>['size']>('middle');
 
   const navigate = useNavigate();
+  const dispatch: any = useDispatch();
+
+  const items = [
+    { label: translate('Show'), key: 'read', icon: <EyeOutlined /> },
+    { label: translate('Edit'), key: 'edit', icon: <EditOutlined /> },
+    { label: translate('Download'), key: 'download', icon: <FilePdfOutlined /> },
+    ...extra,
+    { type: 'divider' as const },
+    { label: translate('Delete'), key: 'delete', danger: true, icon: <DeleteOutlined /> },
+  ];
 
   const handleRead = (record: any) => {
     dispatch(erp.currentItem({ data: record }));
     navigate(`/${entity}/read/${record._id}`);
   };
   const handleEdit = (record: any) => {
-    const data = { ...record };
-    dispatch(erp.currentAction({ actionType: 'update', data }));
+    dispatch(erp.currentAction({ actionType: 'update', data: { ...record } }));
     navigate(`/${entity}/update/${record._id}`);
   };
   const handleDownload = (record: any) => {
     window.open(`${DOWNLOAD_BASE_URL}${entity}/${entity}-${record._id}.pdf`, '_blank');
   };
-
   const handleDelete = (record: any) => {
     dispatch(erp.currentAction({ actionType: 'delete', data: record }));
     modal.open();
   };
-
   const handleRecordPayment = (record: any) => {
     dispatch(erp.currentItem({ data: record }));
     navigate(`/invoice/pay/${record._id}`);
@@ -109,6 +83,7 @@ export default function DataTable({ config, extra = [] }: any) {
     {
       title: '',
       key: 'action',
+      width: 56,
       fixed: 'right',
       render: (_: any, record: any) => (
         <Dropdown
@@ -134,13 +109,16 @@ export default function DataTable({ config, extra = [] }: any) {
                 default:
                   break;
               }
-              // else if (key === '2')handleCloseTask
             },
           }}
           trigger={['click']}
         >
-          <EllipsisOutlined
-            style={{ cursor: 'pointer', fontSize: '24px' }}
+          <Button
+            type="text"
+            shape="circle"
+            size="small"
+            aria-label="Acciones"
+            icon={<EllipsisOutlined style={{ fontSize: 18 }} />}
             onClick={(e: any) => e.preventDefault()}
           />
         </Dropdown>
@@ -148,23 +126,13 @@ export default function DataTable({ config, extra = [] }: any) {
     },
   ];
 
-  const dispatch: any = useDispatch();
-
   const handelDataTableLoad = (pagination: any) => {
     const options = { page: pagination.current || 1, items: pagination.pageSize || 10 };
     dispatch(erp.list({ entity, options }));
   };
 
-  const dispatcher = () => {
-    dispatch(erp.list({ entity }));
-  };
-
   useEffect(() => {
-    const controller = new AbortController();
-    dispatcher();
-    return () => {
-      controller.abort();
-    };
+    dispatch(erp.list({ entity }));
   }, []);
 
   const filterTable = (value: any) => {
@@ -172,11 +140,16 @@ export default function DataTable({ config, extra = [] }: any) {
     dispatch(erp.list({ entity, options }));
   };
 
+  const densityItems = [
+    { key: 'large', label: 'Cómodo' },
+    { key: 'middle', label: 'Normal' },
+    { key: 'small', label: 'Compacto' },
+  ];
+
   return (
     <>
       <PageHeader
         title={DATATABLE_TITLE}
-        ghost={true}
         onBack={() => window.history.back()}
         backIcon={<ArrowLeftOutlined />}
         extra={[
@@ -184,31 +157,47 @@ export default function DataTable({ config, extra = [] }: any) {
             key="search-auto-complete"
             entity={searchConfig?.entity}
             displayLabels={['name']}
-            searchFields={'name'}
+            searchFields="name"
             onChange={filterTable}
-            // redirectLabel={'Add New Client'}
-            // withRedirect
-            // urlToRedirect={'/customer'}
           />,
-          <Button onClick={handelDataTableLoad} key="refresh-button" icon={<RedoOutlined />}>
-            {translate('Refresh')}
-          </Button>,
-
+          <Dropdown
+            key="density"
+            menu={{
+              items: densityItems,
+              selectedKeys: [String(tableSize)],
+              onClick: ({ key }) => setTableSize(key as TableProps<any>['size']),
+            }}
+            trigger={['click']}
+          >
+            <Tooltip title="Densidad de tabla">
+              <Button icon={<ColumnHeightOutlined />} aria-label="Densidad de tabla" />
+            </Tooltip>
+          </Dropdown>,
+          <Tooltip key="refresh-button" title={translate('Refresh')}>
+            <Button
+              onClick={() => handelDataTableLoad(pagination || {})}
+              icon={<RedoOutlined />}
+              aria-label={translate('Refresh')}
+            />
+          </Tooltip>,
           !disableAdd && <AddNewItem config={config} key="add-new-item" />,
         ]}
-        style={{
-          padding: '20px 0px',
-        }}
-      ></PageHeader>
+        style={{ padding: '4px 0 20px' }}
+      />
 
       <Table
+        size={tableSize}
         columns={dataTableColumns}
         rowKey={(item: any) => item._id}
         dataSource={dataSource}
-        pagination={pagination}
+        pagination={{
+          ...pagination,
+          showSizeChanger: true,
+          showTotal: (total: number) => `${total} registros`,
+        }}
         loading={listIsLoading}
         onChange={handelDataTableLoad}
-        scroll={{ x: true }}
+        scroll={{ x: 'max-content' }}
       />
     </>
   );

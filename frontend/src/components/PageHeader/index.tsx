@@ -1,4 +1,4 @@
-import { Button, Space, Tag, Typography } from 'antd';
+import { Button, Space, Typography } from 'antd';
 import { ArrowLeftOutlined } from '@ant-design/icons';
 
 const { Title } = Typography;
@@ -14,15 +14,10 @@ export interface PageHeaderProps {
   children?: React.ReactNode;
 }
 
-/**
- * antd-native replacement for @ant-design/pro-layout's PageHeader.
- * Renders a back button + title + tags on the left and extra actions on the right.
- */
 export default function PageHeader({
   onBack,
   backIcon,
   title,
-  ghost = false,
   tags,
   extra = [],
   style,
@@ -33,7 +28,7 @@ export default function PageHeader({
       style={{
         display: 'flex',
         flexDirection: 'column',
-        gap: 16,
+        gap: 14,
         ...style,
       }}
     >
@@ -43,24 +38,29 @@ export default function PageHeader({
           alignItems: 'center',
           justifyContent: 'space-between',
           flexWrap: 'wrap',
-          gap: 16,
+          gap: 12,
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
           {onBack && (
             <Button
+              type="text"
               onClick={onBack}
               icon={backIcon || <ArrowLeftOutlined />}
               size="small"
-              ghost={ghost}
+              aria-label="Volver"
             />
           )}
-          {title && <Title level={3} style={{ margin: 0 }}>
-            {title}
-          </Title>}
+          {title && (
+            <Title level={4} style={{ margin: 0, letterSpacing: '-0.015em' }}>
+              {title}
+            </Title>
+          )}
           {tags && <div style={{ whiteSpace: 'nowrap' }}>{tags}</div>}
         </div>
-        <Space>{extra}</Space>
+        <Space wrap size={8}>
+          {extra}
+        </Space>
       </div>
       {children && <div>{children}</div>}
     </div>

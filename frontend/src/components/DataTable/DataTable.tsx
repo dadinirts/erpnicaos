@@ -1,26 +1,24 @@
-import { useCallback, useEffect } from 'react';
-
+import { useCallback, useEffect, useState } from 'react';
 import {
   EyeOutlined,
   EditOutlined,
   DeleteOutlined,
   EllipsisOutlined,
   RedoOutlined,
-  ArrowRightOutlined,
   ArrowLeftOutlined,
+  SearchOutlined,
+  ColumnHeightOutlined,
+  PlusOutlined,
 } from '@ant-design/icons';
-import { Dropdown, Table, Button, Input } from 'antd';
+import { Dropdown, Table, Button, Input, Tooltip } from 'antd';
+import type { TableProps } from 'antd';
 import PageHeader from '@/components/PageHeader';
-
 import { useSelector, useDispatch } from 'react-redux';
 import { crud } from '@/redux/crud/actions';
 import { selectListItems } from '@/redux/crud/selectors';
 import useLanguage from '@/locale/useLanguage';
 import { dataForTable } from '@/utils/dataStructure';
 import { useMoney, useDate } from '@/settings';
-
-import { generate as uniqueId } from 'shortid';
-
 import { useCrudContext } from '@/context/crud';
 
 function AddNewItem({ config }: any) {
@@ -34,11 +32,12 @@ function AddNewItem({ config }: any) {
   };
 
   return (
-    <Button onClick={handelClick} type="primary">
+    <Button onClick={handelClick} type="primary" icon={<PlusOutlined />}>
       {ADD_NEW_ENTITY}
     </Button>
   );
 }
+
 export default function DataTable({ config, extra = [] }: any) {
   let { entity, dataTableColumns, DATATABLE_TITLE, fields, searchConfig } = config;
   const { crudContextAction } = useCrudContext();
@@ -46,28 +45,14 @@ export default function DataTable({ config, extra = [] }: any) {
   const translate = useLanguage();
   const { moneyFormatter } = useMoney();
   const { dateFormat } = useDate();
+  const [tableSize, setTableSize] = useState<TableProps<any>['size']>('middle');
 
   const items = [
-    {
-      label: translate('Show'),
-      key: 'read',
-      icon: <EyeOutlined />,
-    },
-    {
-      label: translate('Edit'),
-      key: 'edit',
-      icon: <EditOutlined />,
-    },
+    { label: translate('Show'), key: 'read', icon: <EyeOutlined /> },
+    { label: translate('Edit'), key: 'edit', icon: <EditOutlined /> },
     ...extra,
-    {
-      type: 'divider',
-    },
-
-    {
-      label: translate('Delete'),
-      key: 'delete',
-      icon: <DeleteOutlined />,
-    },
+    { type: 'divider' as const },
+    { label: translate('Delete'), key: 'delete', danger: true, icon: <DeleteOutlined /> },
   ];
 
   const handleRead = (record: any) => {
@@ -87,7 +72,6 @@ export default function DataTable({ config, extra = [] }: any) {
     dispatch(crud.currentAction({ actionType: 'delete', data: record }));
     modal.open();
   }
-
   function handleUpdatePassword(record: any) {
     dispatch(crud.currentItem({ data: record }));
     dispatch(crud.currentAction({ actionType: 'update', data: record }));
@@ -108,6 +92,7 @@ export default function DataTable({ config, extra = [] }: any) {
     {
       title: '',
       key: 'action',
+      width: 56,
       fixed: 'right',
       render: (_: any, record: any) => (
         <Dropdown
@@ -121,24 +106,25 @@ export default function DataTable({ config, extra = [] }: any) {
                 case 'edit':
                   handleEdit(record);
                   break;
-
                 case 'delete':
                   handleDelete(record);
                   break;
                 case 'updatePassword':
                   handleUpdatePassword(record);
                   break;
-
                 default:
                   break;
               }
-              // else if (key === '2')handleCloseTask
             },
           }}
           trigger={['click']}
         >
-          <EllipsisOutlined
-            style={{ cursor: 'pointer', fontSize: '24px' }}
+          <Button
+            type="text"
+            shape="circle"
+            size="small"
+            aria-label="Acciones"
+            icon={<EllipsisOutlined style={{ fontSize: 18 }} />}
             onClick={(e: any) => e.preventDefault()}
           />
         </Dropdown>
@@ -147,9 +133,7 @@ export default function DataTable({ config, extra = [] }: any) {
   ];
 
   const { result: listResult, isLoading: listIsLoading }: any = useSelector(selectListItems);
-
   const { pagination, items: dataSource } = listResult;
-
   const dispatch: any = useDispatch();
 
   const handelDataTableLoad = useCallback((pagination: any) => {
@@ -163,17 +147,15 @@ export default function DataTable({ config, extra = [] }: any) {
     dispatch(crud.list({ entity, options }));
   };
 
-  const dispatcher = () => {
-    dispatch(crud.list({ entity }));
-  };
-
   useEffect(() => {
-    const controller = new AbortController();
-    dispatcher();
-    return () => {
-      controller.abort();
-    };
+    dispatch(crud.list({ entity }));
   }, []);
+
+  const densityItems = [
+    { key: 'large', label: 'Cómodo' },
+    { key: 'middle', label: 'Normal' },
+    { key: 'small', label: 'Compacto' },
+  ];
 
   return (
     <>
@@ -181,33 +163,53 @@ export default function DataTable({ config, extra = [] }: any) {
         onBack={() => window.history.back()}
         backIcon={<ArrowLeftOutlined />}
         title={DATATABLE_TITLE}
-        ghost={false}
         extra={[
           <Input
-            key={`searchFilterDataTable}`}
+            key="searchFilterDataTable"
             onChange={filterTable}
+            prefix={<SearchOutlined style={{ color: 'var(--text-muted)' }} />}
             placeholder={translate('search')}
             allowClear
+            style={{ width: 220 }}
           />,
-          <Button onClick={handelDataTableLoad} key={`${uniqueId()}`} icon={<RedoOutlined />}>
-            {translate('Refresh')}
-          </Button>,
-
-          <AddNewItem key={`${uniqueId()}`} config={config} />,
+          <Dropdown
+            key="density"
+            menu={{
+              items: densityItems,
+              selectedKeys: [String(tableSize)],
+              onClick: ({ key }) => setTableSize(key as TableProps<any>['size']),
+            }}
+            trigger={['click']}
+          >
+            <Tooltip title="Densidad de tabla">
+              <Button icon={<ColumnHeightOutlined />} aria-label="Densidad de tabla" />
+            </Tooltip>
+          </Dropdown>,
+          <Tooltip key="refresh" title={translate('Refresh')}>
+            <Button
+              onClick={() => handelDataTableLoad(pagination || {})}
+              icon={<RedoOutlined />}
+              aria-label={translate('Refresh')}
+            />
+          </Tooltip>,
+          <AddNewItem key="add-new" config={config} />,
         ]}
-        style={{
-          padding: '20px 0px',
-        }}
-      ></PageHeader>
+        style={{ padding: '4px 0 20px' }}
+      />
 
       <Table
+        size={tableSize}
         columns={dataTableColumns}
         rowKey={(item: any) => item._id}
         dataSource={dataSource}
-        pagination={pagination}
+        pagination={{
+          ...pagination,
+          showSizeChanger: true,
+          showTotal: (total: number) => `${total} registros`,
+        }}
         loading={listIsLoading}
         onChange={handelDataTableLoad}
-        scroll={{ x: true }}
+        scroll={{ x: 'max-content' }}
       />
     </>
   );

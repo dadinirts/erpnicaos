@@ -1,33 +1,37 @@
 import useLanguage from '@/locale/useLanguage';
-import { Layout, Col, Divider, Typography } from 'antd';
+import { Col, Divider, Typography } from 'antd';
 import AuthLayout from '@/layout/AuthLayout';
 import SideContent from './SideContent';
 import BrandLogo from '@/components/BrandLogo';
 
-const { Content } = Layout;
-const { Title } = Typography;
+const { Title, Text } = Typography;
 
 const AuthModule = ({ authContent, AUTH_TITLE, isForRegistre = false }: any) => {
   const translate = useLanguage();
   return (
     <AuthLayout sideContent={<SideContent />}>
-      <Content
+      <div
         style={{
-          padding: isForRegistre ? '40px 30px 30px' : '100px 30px 30px',
-          maxWidth: '440px',
-          margin: '0 auto',
+          width: '100%',
+          maxWidth: 420,
+          padding: isForRegistre ? '24px 16px' : '32px 24px',
         }}
       >
         <Col xs={{ span: 24 }} sm={{ span: 24 }} md={{ span: 0 }} span={0}>
-          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 24 }}>
+          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 28 }}>
             <BrandLogo size="md" showTagline />
           </div>
         </Col>
-        <Title level={1}>{translate(AUTH_TITLE)}</Title>
+        <Title level={2} style={{ margin: 0, letterSpacing: '-0.02em' }}>
+          {translate(AUTH_TITLE)}
+        </Title>
+        <Text type="secondary" style={{ display: 'block', marginTop: 6 }}>
+          Ingresa tus credenciales para acceder al panel administrativo.
+        </Text>
 
-        <Divider />
+        <Divider style={{ margin: '20px 0 24px' }} />
         <div className="site-layout-content">{authContent}</div>
-      </Content>
+      </div>
     </AuthLayout>
   );
 };
