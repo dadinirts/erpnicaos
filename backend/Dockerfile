@@ -56,4 +56,4 @@ EXPOSE 8888
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
   CMD curl -f http://localhost:${PORT}/api/health || exit 1
 
-CMD ["sh", "-c", "npx prisma migrate deploy && npm run prisma:seed && node dist/server.js"]
+CMD ["sh", "-c", "npx prisma migrate resolve --rolled-back 0001_init >/dev/null 2>&1 || true; npx prisma migrate deploy && npm run prisma:seed && node dist/server.js"]
