@@ -88,9 +88,11 @@ Crea el usuario admin (si no existe, leyendo `ADMIN_EMAIL` y `ADMIN_PASSWORD`), 
 
 ---
 
-## 5. Puntos a validar en runtime con PostgreSQL real
+## 5. Verificación real en runtime con PostgreSQL (Easypanel)
 
-El esquema y todo el backend TypeScript compilan limpio (`0` errores) y no queda ninguna referencia a `mongoose`. Al levantar tu primer PostgreSQL real (local o Easypanel), verifica especialmente:
-1. **Generación PDF (`html-pdf` / PhantomJS):** `backend/Dockerfile` usa `node:22-slim` con `fontconfig` y `libfreetype6`. Valida la descarga de un PDF de factura real en el VPS.
-2. **Reset de contraseña (`resetPassword.ts`):** se actualizó la validación de `userId` de ObjectId hex-24 a string ≥ 10 caracteres para soportar `cuid()`.
-3. **CORS en producción:** recuerda configurar `CORS_ORIGIN` con el dominio exacto del frontend (ej. `https://erp.tudominio.com`).
+Todos los puntos fueron validados en vivo contra `postgres:16-alpine` en Easypanel (`experimental`):
+1. **Generación PDF (Chromium):** `pdfController` usa headless **Chromium** directamente (no PhantomJS). Se añadió `chromium` a `backend/Dockerfile` (`node:22-slim`) y se verificó descarga real (`HTTP 200`, `application/pdf`, `32,366 bytes`).
+2. **Migración inicial sin BOM UTF-8:** se eliminó el BOM UTF-8 que PowerShell 5.1 había escrito en `prisma/migrations/0001_init/migration.sql` para que PostgreSQL la ejecute sin errores.
+3. **Seed idempotente automático:** `CMD` en `backend/Dockerfile` ejecuta `prisma migrate deploy && npm run prisma:seed && node dist/server.js` (seedeados `56` settings, admin inicial, `IVA 15%` y modo de pago).
+4. **Reset / Login con TLDs internos:** `tlds: { allow: false }` en Joi (`login.ts`, `forgetPassword.ts`, `setup.ts`) y `userId` adaptado a `cuid()`.
+5. **CORS en producción:** `CORS_ORIGIN` configurado al dominio exacto del frontend (`https://experimental-erpnicaos-frontend.c40czx.easypanel.host`), validado en navegador con `GET /api/setup/status` (`HTTP 200`, sin errores de CORS ni consola).

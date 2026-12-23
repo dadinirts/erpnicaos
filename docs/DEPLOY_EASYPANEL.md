@@ -56,10 +56,11 @@ Esta guía explica paso a paso cómo desplegar el sistema **IDURAR ERP/CRM (Post
 8. **Comando de inicio:**
    - Ya viene definido en `backend/Dockerfile`:
      ```sh
-     npx prisma migrate deploy && node dist/server.js
+     npx prisma migrate resolve --rolled-back 0001_init || true; npx prisma migrate deploy && npm run prisma:seed && node dist/server.js
      ```
+   - En cada arranque se aplican las migraciones pendientes y se ejecuta el seed idempotente (no duplica el admin ni la configuración).
 9. Haz clic en **Deploy**.
-10. **Seed inicial (solo la primera vez):** abre la consola (*Shell*) del servicio Backend en Easypanel y ejecuta:
+10. **Seed inicial:** ya se ejecuta automáticamente en el arranque del contenedor; no requieres hacer nada manual. Si necesitas re-ejecutarlo, abre la consola (*Shell*) del servicio Backend y corre:
     ```bash
     npm run prisma:seed
     ```
@@ -88,13 +89,33 @@ Esta guía explica paso a paso cómo desplegar el sistema **IDURAR ERP/CRM (Post
 
 ---
 
-## 4. Checklist de verificación post-despliegue
+## 4. Despliegue en vivo actual (Proyecto `experimental`)
 
-- [ ] `https://api.tudominio.com/api/health` responde `HTTP 200` con `{ "status": "ok", "database": "connected" }`.
-- [ ] `https://erp.tudominio.com` carga la pantalla de login sin errores de CORS ni consola.
-- [ ] Recargar una ruta interna (ej. `/customer` o `/invoice`) funciona correctamente (fallback SPA de Nginx).
-- [ ] Iniciar sesión con `ADMIN_EMAIL` / `ADMIN_PASSWORD`.
-- [ ] Crear un **Cliente** de prueba y verificar que persiste tras refrescar.
-- [ ] Crear un **Producto** y una **Factura** con ese cliente.
-- [ ] Descargar el **PDF** de la factura y confirmar que el archivo se guarda en `/app/uploads/download/invoice/`.
-- [ ] Hacer un **Redeploy** de prueba en Easypanel y confirmar que los datos (PostgreSQL) y PDFs (`/app/uploads`) siguen intactos.
+| Servicio | Estado | URL pública / Host |
+| :--- | :--- | :--- |
+| **`erpnicaos-db`** | Activo (`postgres:16-alpine`) | `experimental_erpnicaos-db:5432` *(red interna)* |
+| **`erpnicaos-backend`** | **Healthy (`HTTP 200`)** | `https://experimental-erpnicaos-backend.c40czx.easypanel.host` |
+| **`erpnicaos-backend` Health** | **Healthy (`HTTP 200`)** | `https://experimental-erpnicaos-backend.c40czx.easypanel.host/api/health` |
+| **`erpnicaos-frontend`** | **Healthy (`HTTP 200`)** | `https://experimental-erpnicaos-frontend.c40czx.easypanel.host` |
+
+### Notas reales aplicadas durante el despliegue en VPS
+- **Auto-seed y migraciones:** `backend/Dockerfile` ejecuta `npx prisma migrate resolve --rolled-back 0001_init >/dev/null 2>&1 || true; npx prisma migrate deploy && npm run prisma:seed && node dist/server.js`.
+- **Generación de PDF:** `pdfController` busca `chromium` (`--headless=new --no-sandbox`); se instaló `chromium` en la etapa `runner` (`node:22-slim`). Validado generando PDFs reales (`32 KB`, `application/pdf`).
+- **Assets opcionales:** `backend/scripts/copy-assets.mjs` ignora `src/public` si no existe en Git (crea `dist/public` vacío).
+- **Emails de admin locales:** `login.ts`, `forgetPassword.ts` y `setup.ts` usan `tlds: { allow: false }` en Joi para permitir dominios internos como `.local`.
+- **Nginx Healthcheck:** `frontend/nginx.conf` escucha IPv4 + IPv6 (`listen 80; listen [::]:80;`) y `frontend/Dockerfile` consulta `http://127.0.0.1:80/`.
+- **Build Args en Easypanel:** Easypanel pasa automáticamente las variables de entorno del servicio como `--build-arg` en `docker buildx build`, por lo que Vite incrusta `VITE_BACKEND_SERVER` y `VITE_FILE_BASE_URL` en el build.
+
+---
+
+## 5. Checklist de verificación post-despliegue (verificado en vivo)
+
+- [x] `https://experimental-erpnicaos-backend.c40czx.easypanel.host/api/health` responde `HTTP 200` con `{ "status": "ok", "database": "connected" }`.
+- [x] `https://experimental-erpnicaos-frontend.c40czx.easypanel.host` carga la pantalla de login sin errores de CORS ni consola.
+- [x] Recargar una ruta interna (`/invoice`) devuelve `HTTP 200` (fallback SPA de Nginx).
+- [x] Iniciar sesión con `ADMIN_EMAIL` / `ADMIN_PASSWORD` emite JWT válido (`56` settings seedeados).
+- [x] Crear **Cliente** de prueba (`_id === id`) y verificar persistencia.
+- [x] Crear **Categoría** + **Producto** con stock y **Factura** (verifica descuento automático de stock `10 → 8`).
+- [x] Registrar **Pago** y confirmar cambio automático de `paymentStatus` a `paid`.
+- [x] Descargar **PDF** real de factura (`HTTP 200`, `application/pdf`, `32,366 bytes`) guardado en `/app/uploads/download/invoice/`.
+- [ ] *(Recomendado para el usuario)* Cambiar `ADMIN_EMAIL` / `ADMIN_PASSWORD` desde la pestaña **Environment** de `erpnicaos-backend` (y opcionalmente asignar subdominios propios `erp.dadinirt.com` / `api-erp.dadinirt.com`).
