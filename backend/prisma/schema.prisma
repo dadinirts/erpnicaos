@@ -41,6 +41,7 @@ model Admin {
   openedPOSShifts     POSShift[]        @relation("POSShiftOpenedBy")
   closedPOSShifts     POSShift[]        @relation("POSShiftClosedBy")
   createdPOSLoyalties POSLoyalty[]      @relation("POSLoyaltyCreatedBy")
+  createdAgents       AgentCredential[] @relation("AgentCreatedBy")
 
   @@index([removed, enabled])
 }
@@ -610,4 +611,76 @@ model POSLoyalty {
   updated          DateTime  @updatedAt
 
   @@index([posId, phone])
+}
+
+// ============================================================
+// AI AGENT API SECURITY & AUDIT (3)
+// ============================================================
+
+model AgentCredential {
+  id                 String    @id @default(cuid())
+  name               String
+  description        String?
+  clientId           String    @unique
+  secretHash         String
+  secretPrefix       String
+  scopes             String[]  @default(["read:all", "write:crm", "write:catalog", "write:sales", "write:finance", "write:settings"])
+  enabled            Boolean   @default(true)
+  revokedAt          DateTime?
+  expiresAt          DateTime?
+  tokenVersion       Int       @default(1)
+  allowedIps         String[]  @default([])
+  rateLimitPerMinute Int       @default(60)
+  lastUsedAt         DateTime?
+  lastUsedIp         String?
+  createdById        String
+  createdBy          Admin     @relation("AgentCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  created            DateTime  @default(now())
+  updated            DateTime  @updatedAt
+
+  auditLogs       AgentAuditLog[]
+  idempotencyKeys AgentIdempotency[]
+
+  @@index([enabled, revokedAt])
+  @@index([createdById])
+}
+
+model AgentAuditLog {
+  id             String           @id @default(cuid())
+  agentId        String?
+  agent          AgentCredential? @relation(fields: [agentId], references: [id], onDelete: SetNull)
+  agentName      String?
+  clientId       String?
+  method         String
+  path           String
+  scopeUsed      String?
+  entity         String?
+  entityId       String?
+  statusCode     Int
+  success        Boolean
+  dryRun         Boolean          @default(false)
+  ip             String?
+  durationMs     Int?
+  requestSummary Json?
+  errorMessage   String?
+  created        DateTime         @default(now())
+
+  @@index([agentId, created])
+  @@index([created])
+}
+
+model AgentIdempotency {
+  id           String          @id @default(cuid())
+  agentId      String
+  agent        AgentCredential @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  key          String
+  method       String
+  path         String
+  statusCode   Int
+  responseBody Json
+  expiresAt    DateTime
+  created      DateTime        @default(now())
+
+  @@unique([agentId, key])
+  @@index([expiresAt])
 }

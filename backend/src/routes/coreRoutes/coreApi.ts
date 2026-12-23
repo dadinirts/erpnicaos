@@ -7,6 +7,7 @@ const router = express.Router();
 const adminController = require('@/controllers/coreControllers/adminController');
 const settingController = require('@/controllers/coreControllers/settingController');
 const dashboardController = require('@/controllers/coreControllers/dashboardController');
+const agentAdminController = require('@/controllers/coreControllers/agentAdminController');
 
 const { img402Upload } = require('@/middlewares/uploadMiddleware');
 
@@ -62,6 +63,15 @@ router.route('/dashboard/low-stock').get(catchErrors(dashboardController.getLowS
 router.route('/dashboard/inventory-valuation').get(catchErrors(dashboardController.getInventoryValuation));
 router.route('/dashboard/payment-breakdown').get(catchErrors(dashboardController.getPaymentBreakdown));
 router.route('/dashboard/top-customers').get(catchErrors(dashboardController.getTopCustomers));
+
+// AI Agent Management (Owner/Admin only)
+router.route('/admin/agents/scopes').get(catchErrors(agentAdminController.listScopeCatalog));
+router.route('/admin/agents/audit-logs').get(catchErrors(agentAdminController.listAgentAuditLogs));
+router.route('/admin/agents').get(catchErrors(agentAdminController.listAgents));
+router.route('/admin/agents').post(catchErrors(agentAdminController.createAgent));
+router.route('/admin/agents/:id').patch(catchErrors(agentAdminController.updateAgent));
+router.route('/admin/agents/:id/rotate-secret').post(catchErrors(agentAdminController.rotateAgentSecret));
+router.route('/admin/agents/:id').delete(catchErrors(agentAdminController.revokeAgent));
 
 module.exports = router;
 

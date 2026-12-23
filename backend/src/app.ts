@@ -15,6 +15,7 @@ const { createCorsOptions } = require('./config/cors');
 const { createTrustProxySetting } = require('./config/trustProxy');
 const errorHandlers = require('./handlers/errorHandlers');
 const erpApiRouter = require('./routes/appRoutes/appApi');
+const agentApiRouter = require('./routes/agentRoutes/agentApi');
 
 const app = express();
 
@@ -45,6 +46,9 @@ app.get('/api/health', async (_req: Request, res: Response) => {
     timestamp: new Date().toISOString(),
   });
 });
+
+// AI Agent API (dedicated JWT + Scopes + Audit + Kill Switch)
+app.use('/api/agent/v1', requireDatabase, agentApiRouter);
 
 // API Routes
 app.use('/api', coreAuthRouter);
