@@ -30,7 +30,10 @@ const routesList: Array<{ entity: string; modelName: string; controllerName: str
 for (const fileName of appModelNames) {
   const firstChar = fileName.charAt(0);
   const modelName = fileName.replace(firstChar, firstChar.toUpperCase());
-  const lowerFirst = fileName.replace(firstChar, firstChar.toLowerCase());
+  const lowerFirst =
+    fileName === fileName.toUpperCase()
+      ? fileName.toLowerCase()
+      : fileName.replace(firstChar, firstChar.toLowerCase());
   const entity = fileName.toLowerCase();
   const controllerName = `${lowerFirst}Controller`;
 

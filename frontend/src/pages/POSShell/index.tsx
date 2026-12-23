@@ -15,15 +15,17 @@ export const POSEntry: React.FC = () => {
       try {
         const list = await request.get({ entity: '/pos/list' });
         let first = (list.result as any[])?.[0];
-        if (!first) {
+        let id = first?._id || first?.id;
+        if (!id) {
           const created = await request.post({
-            entity: '/pos',
-            jsonData: { name: 'POS', type: 'retail' },
+            entity: '/pos/create',
+            jsonData: { name: 'POS Principal', type: 'retail' },
           });
-          first = created.result;
+          first = created.result as any;
+          id = first?._id || first?.id;
         }
         if (cancelled) return;
-        if (first?._id) setPosId(first._id);
+        if (id) setPosId(String(id));
         else setFailed(true);
       } catch {
         if (!cancelled) setFailed(true);

@@ -70,6 +70,7 @@ router.route('/inventorystock/overview').get(catchErrors(appControllers.inventor
 
 // Custom routes for POS
 const pos = appControllers.posController;
+router.route('/pos').get(catchErrors(pos.list)).post(catchErrors(pos.create));
 router.route('/pos/initialize-sample').post(catchErrors(pos.initializeSample));
 router.route('/pos/:id/initialize-sample').post(catchErrors(pos.initializeSample));
 router.route('/pos/:id/menu').get(catchErrors(pos.getMenu));

@@ -433,6 +433,27 @@ function modelController() {
       }),
     ]);
 
+    const mapProduct = (p: (typeof products)[number]) => ({
+      _id: p.id,
+      id: p.id,
+      name: p.name,
+      description: p.description,
+      price: getEffectivePrice(p),
+      regularPrice: p.price,
+      salePrice: p.salePrice ?? null,
+      sku: p.sku,
+      image: p.image || '',
+      station: p.station || 'kitchen',
+      prepTime: p.prepTime || 0,
+      trackStock: p.trackStock,
+      stockQuantity: p.stockQuantity,
+      availableQuantity: (p.stockQuantity || 0) - (p.reservedQuantity || 0),
+      minStock: p.minStock,
+      allowBackorder: p.allowBackorder,
+      modifierGroups: p.modifierGroups || [],
+    });
+
+    const categoryIds = new Set(categories.map((cat) => cat.id));
     const menu = categories
       .map((cat) => {
         const meta = posCategories.find((c) => c.name === cat.name);
@@ -442,30 +463,22 @@ function modelController() {
           name: cat.name,
           color: meta?.color || '#52008c',
           icon: meta?.icon || '📦',
-          products: products
-            .filter((p) => p.categoryId === cat.id)
-            .map((p) => ({
-              _id: p.id,
-              id: p.id,
-              name: p.name,
-              description: p.description,
-              price: getEffectivePrice(p),
-              regularPrice: p.price,
-              salePrice: p.salePrice ?? null,
-              sku: p.sku,
-              image: p.image || '',
-              station: p.station || 'kitchen',
-              prepTime: p.prepTime || 0,
-              trackStock: p.trackStock,
-              stockQuantity: p.stockQuantity,
-              availableQuantity: (p.stockQuantity || 0) - (p.reservedQuantity || 0),
-              minStock: p.minStock,
-              allowBackorder: p.allowBackorder,
-              modifierGroups: p.modifierGroups || [],
-            })),
+          products: products.filter((p) => p.categoryId === cat.id).map(mapProduct),
         };
       })
       .filter((c) => c.products.length > 0);
+
+    const uncategorized = products.filter((p) => !p.categoryId || !categoryIds.has(p.categoryId));
+    if (uncategorized.length > 0) {
+      menu.push({
+        _id: '__uncategorized__',
+        id: '__uncategorized__',
+        name: 'Sin categoría',
+        color: '#0052A5',
+        icon: '📦',
+        products: uncategorized.map(mapProduct),
+      });
+    }
 
     return res.status(200).json({
       success: true,
