@@ -32,6 +32,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
     fontconfig \
     libfreetype6 \
+    chromium \
     curl \
   && rm -rf /var/lib/apt/lists/*
 
