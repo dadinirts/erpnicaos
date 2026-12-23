@@ -85,7 +85,7 @@ const schema = Joi.object({
     'string.empty': 'Full name is required.',
     'any.required': 'Full name is required.',
   }),
-  email: Joi.string().email({ tlds: { allow: true } }).lowercase().trim().required().messages({
+  email: Joi.string().email({ tlds: { allow: false } }).lowercase().trim().required().messages({
     'string.email': 'Please enter a valid email address.',
     'any.required': 'Email is required.',
   }),

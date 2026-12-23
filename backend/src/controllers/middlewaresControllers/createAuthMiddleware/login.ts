@@ -9,7 +9,7 @@ const login = async (req: Request, res: Response, _opts?: { userModel?: string }
 
   const objectSchema = Joi.object({
     email: Joi.string()
-      .email({ tlds: { allow: true } })
+      .email({ tlds: { allow: false } })
       .required(),
     password: Joi.string().required(),
   });

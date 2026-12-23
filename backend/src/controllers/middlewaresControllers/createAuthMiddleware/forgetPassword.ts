@@ -22,7 +22,7 @@ const forgetPassword = async (req: Request, res: Response, _opts?: { userModel?:
 
   const objectSchema = Joi.object({
     email: Joi.string()
-      .email({ tlds: { allow: true } })
+      .email({ tlds: { allow: false } })
       .required(),
   });
 
