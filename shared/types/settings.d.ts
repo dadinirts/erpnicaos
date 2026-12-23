@@ -14,23 +14,34 @@ export interface MoneyFormatSettings {
 }
 
 export interface AppSettings {
-  idurar_app_date_format?: string;
-  idurar_app_language?: string;
-  idurar_app_country?: string | null;
-  idurar_app_timezone?: string | null;
-  idurar_app_email?: string | null;
-  idurar_app_company_email?: string | null;
+  app_date_format?: string;
+  app_language?: string;
+  app_country?: string | null;
+  app_timezone?: string | null;
+  app_email?: string | null;
+  app_company_email?: string | null;
+  app_has_multi_branch?: boolean;
+  app_industry?: string;
+  app_early_access?: boolean;
   [key: string]: SettingValue;
 }
 
 export interface CompanySettings {
   company_name?: string;
+  company_tagline?: string;
+  company_primary_color?: string;
   company_logo?: string;
   company_icon?: string;
   company_address?: string;
   company_state?: string;
   company_country?: string;
   company_email?: string;
+  company_phone?: string;
+  company_website?: string;
+  company_tax_number?: string;
+  company_vat_number?: string;
+  company_reg_number?: string;
+  company_bank_account?: string;
   [key: string]: SettingValue;
 }
 

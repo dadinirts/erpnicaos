@@ -1,13 +1,13 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
-
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
+import { Alert, Button } from 'antd';
 import { selectAuth } from '@/redux/auth/selectors';
 import { AppContextProvider } from '@/context/appContext';
+import { useBrand, type BrandConfig } from '@/context/brandContext';
 import PageLoader from '@/components/PageLoader';
 import AuthRouter from '@/router/AuthRouter';
 import Localization from '@/locale/Localization';
-import { Alert, Button } from 'antd';
 import { request } from '@/request';
 
 const ErpApp = lazy(() => import('./ErpApp'));
@@ -22,8 +22,9 @@ const DefaultApp = () => (
   </Localization>
 );
 
-export default function IdurarOs() {
+export default function CacaoErpOs() {
   const { isLoggedIn }: any = useSelector(selectAuth);
+  const { setSetupBrand } = useBrand();
   const navigate = useNavigate();
   const [installChecked, setInstallChecked]: any = useState(false);
   const [setupError, setSetupError]: any = useState(null);
@@ -35,17 +36,30 @@ export default function IdurarOs() {
         const res = await request.setupStatus();
         if (cancelled) return;
 
-        // errorHandler returns { success: false, result: null, message } on network/server errors.
         if (!res || !res.success) {
           setInstallChecked(true);
           setSetupError({
             type: 'unreachable',
-            message: res?.message || 'Unable to reach the backend setup API. Make sure the backend server is running.',
+            message:
+              res?.message ||
+              'No se pudo conectar con la API del backend. Verifica que el servidor esté activo.',
           });
           return;
         }
 
-        const result = (res.result as { installed?: boolean; configured?: boolean; connected?: boolean; connectionError?: string } | undefined) ?? {};
+        const result =
+          (res.result as {
+            installed?: boolean;
+            configured?: boolean;
+            connected?: boolean;
+            connectionError?: string;
+            branding?: Partial<BrandConfig>;
+          } | undefined) ?? {};
+
+        if (result.branding) {
+          setSetupBrand(result.branding);
+        }
+
         const installed = !!result.installed;
         const configured = result.configured;
         const connected = result.connected;
@@ -59,7 +73,7 @@ export default function IdurarOs() {
         if (!configured) {
           setSetupError({
             type: 'not_configured',
-            message: result.connectionError || 'DATABASE environment variable is not set.',
+            message: result.connectionError || 'La variable de entorno DATABASE_URL no está configurada.',
           });
           return;
         }
@@ -67,18 +81,19 @@ export default function IdurarOs() {
         if (!connected) {
           setSetupError({
             type: 'not_connected',
-            message: result.connectionError || 'Cannot connect to MongoDB.',
+            message: result.connectionError || 'No se puede conectar a PostgreSQL.',
           });
           return;
         }
 
         navigate('/setup', { replace: true });
-      } catch (err) {
+      } catch {
         if (cancelled) return;
         setInstallChecked(true);
         setSetupError({
           type: 'unreachable',
-          message: 'Unable to reach the backend setup API. Make sure the backend server is running.',
+          message:
+            'No se pudo conectar con la API del backend. Verifica que el servidor esté activo.',
         });
       }
     })();
@@ -86,10 +101,6 @@ export default function IdurarOs() {
       cancelled = true;
     };
   }, [navigate]);
-
-  console.log(
-    '🚀 Welcome to IDURAR ERP CRM! Did you know that we also offer commercial customization services? Contact us at hello@idurarapp.com for more information.',
-  );
 
   if (!installChecked) {
     return <PageLoader />;
@@ -100,26 +111,26 @@ export default function IdurarOs() {
       <div style={{ padding: 40, maxWidth: 560, margin: '0 auto', textAlign: 'center' }}>
         <Alert
           type="error"
-          message={setupError.type === 'unreachable' ? 'Backend unreachable' : 'Setup not ready'}
+          message={setupError.type === 'unreachable' ? 'Backend no disponible' : 'Configuración pendiente'}
           description={setupError.message}
           showIcon
         />
         {(setupError.type === 'not_configured' || setupError.type === 'not_connected') && (
           <Button type="primary" onClick={() => window.location.reload()} style={{ marginTop: 16 }}>
-            Retry
+            Reintentar
           </Button>
         )}
       </div>
     );
   }
 
-  if (!isLoggedIn)
+  if (!isLoggedIn) {
     return (
       <Localization>
         <AuthRouter />
       </Localization>
     );
-  else {
-    return <DefaultApp />;
   }
+
+  return <DefaultApp />;
 }

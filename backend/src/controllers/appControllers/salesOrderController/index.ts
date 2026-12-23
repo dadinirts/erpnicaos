@@ -473,12 +473,9 @@ function modelController() {
     });
   };
 
-  methods.mail = async (_req: Request, res: Response) => {
-    return res.status(200).json({
-      success: false,
-      result: null,
-      message: 'Please Upgrade to Premium Version for Email Feature',
-    });
+  methods.mail = async (req: Request, res: Response) => {
+    const { sendDocumentEmail } = require('@/services/documentMailService');
+    return sendDocumentEmail({ entity: 'salesOrder', id: req.body?.id, res });
   };
 
   return methods;

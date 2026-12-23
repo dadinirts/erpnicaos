@@ -1,7 +1,7 @@
 import { PrismaClient } from '@prisma/client';
 
 declare global {
-  var __idurarPrisma: PrismaClient | undefined;
+  var __cacaoErpPrisma: PrismaClient | undefined;
 }
 
 const createPrismaClient = () =>
@@ -9,10 +9,10 @@ const createPrismaClient = () =>
     log: process.env.NODE_ENV === 'development' ? ['warn', 'error'] : ['error'],
   });
 
-export const prisma: PrismaClient = globalThis.__idurarPrisma ?? createPrismaClient();
+export const prisma: PrismaClient = globalThis.__cacaoErpPrisma ?? createPrismaClient();
 
 if (process.env.NODE_ENV !== 'production') {
-  globalThis.__idurarPrisma = prisma;
+  globalThis.__cacaoErpPrisma = prisma;
 }
 
 export default prisma;

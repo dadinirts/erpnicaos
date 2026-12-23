@@ -258,19 +258,104 @@ function modelController() {
     });
   };
 
-  methods.mail = async (_req: Request, res: Response) => {
-    return res.status(200).json({
-      success: false,
-      result: null,
-      message: 'Please Upgrade to Premium Version for Email Feature',
-    });
+  methods.mail = async (req: Request, res: Response) => {
+    const { sendDocumentEmail } = require('@/services/documentMailService');
+    return sendDocumentEmail({ entity: 'quote', id: req.body?.id, res });
   };
 
-  methods.convert = async (_req: Request, res: Response) => {
+  methods.convert = async (req: Request, res: Response) => {
+    const quote = await prisma.quote.findFirst({
+      where: { id: String(req.params.id), removed: false },
+      include: { items: { include: { product: true } } },
+    });
+
+    if (!quote) {
+      return res.status(404).json({
+        success: false,
+        result: null,
+        message: 'Quote not found',
+      });
+    }
+
+    const existingInvoice = await prisma.invoice.findFirst({
+      where: {
+        removed: false,
+        converted: { path: ['quote'], equals: quote.id },
+      },
+      select: { id: true },
+    });
+
+    if (existingInvoice) {
+      return res.status(400).json({
+        success: false,
+        result: null,
+        message: 'Quote has already been converted to an Invoice',
+      });
+    }
+
+    const admin = (req as AuthenticatedRequest).admin as { id?: string; _id?: string } | undefined;
+    const adminId = admin?.id || admin?._id || quote.createdById;
+    const nextInvoiceNumber =
+      Number(await increaseBySettingKey({ settingKey: 'last_invoice_number' })) || 1;
+    const currentYear = new Date().getFullYear();
+
+    const { updatedQuote, updatedInvoice } = await prisma.$transaction(async (tx) => {
+      const invoice = await tx.invoice.create({
+        data: {
+          createdById: adminId,
+          number: nextInvoiceNumber,
+          year: currentYear,
+          date: new Date(),
+          expiredDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+          clientId: quote.clientId,
+          taxRate: quote.taxRate,
+          subTotal: quote.subTotal,
+          taxTotal: quote.taxTotal,
+          total: quote.total,
+          currency: quote.currency,
+          discount: quote.discount,
+          notes: quote.notes,
+          status: 'draft',
+          paymentStatus: 'unpaid',
+          converted: { from: 'quote', quote: quote.id },
+          items: {
+            create: quote.items.map((item) => ({
+              productId: item.productId,
+              productSnapshot: (item.productSnapshot ?? undefined) as any,
+              itemName: item.itemName,
+              description: item.description,
+              quantity: item.quantity,
+              price: item.price,
+              total: item.total,
+            })),
+          },
+        },
+      });
+
+      const inv = await tx.invoice.update({
+        where: { id: invoice.id },
+        data: { pdf: `invoice-${invoice.id}.pdf` },
+        include: { client: true, items: { include: { product: true } } },
+      });
+
+      const q = await tx.quote.update({
+        where: { id: quote.id },
+        data: {
+          status: 'accepted',
+        },
+        include: { client: true, items: { include: { product: true } } },
+      });
+
+      return { updatedQuote: q, updatedInvoice: inv };
+    });
+
     return res.status(200).json({
-      success: false,
-      result: null,
-      message: 'Convert to Invoice not implemented',
+      success: true,
+      result: {
+        quote: withMongoCompat(updatedQuote),
+        invoice: withMongoCompat(updatedInvoice),
+      },
+      message: 'Quote converted to Invoice successfully',
     });
   };
 

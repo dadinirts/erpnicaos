@@ -60,7 +60,7 @@ module.exports.generatePdf = async (
       // Compile Pug template
 
       const settings = await loadSettings();
-      const selectedLang = settings['idurar_app_language'];
+      const selectedLang = settings['app_language'] || settings['idurar_app_language'];
       const translate = useLanguage({ selectedLang });
 
       const {
@@ -86,9 +86,14 @@ module.exports.generatePdf = async (
 
       settings.public_server_file = process.env.PUBLIC_SERVER_FILE;
 
-      // Support both legacy local paths and absolute img402 (or other) URLs
-      if (settings.company_logo && !/^https?:\/\//i.test(settings.company_logo)) {
-        settings.company_logo = settings.public_server_file + settings.company_logo;
+      // Support both uploaded local paths and absolute URLs; clear legacy placeholder
+      if (
+        !settings.company_logo ||
+        settings.company_logo === 'public/uploads/setting/company-logo.png'
+      ) {
+        settings.company_logo = '';
+      } else if (!/^https?:\/\//i.test(settings.company_logo)) {
+        settings.company_logo = (settings.public_server_file || '') + settings.company_logo;
       }
 
       const htmlContent = pug.renderFile(path.join(__dirname, '../../pdf', modelName + '.pug'), {
@@ -110,7 +115,7 @@ module.exports.generatePdf = async (
         throw new Error('No Chrome/Chromium binary found for PDF generation.');
       }
 
-      const userDataDir = path.join(require('os').tmpdir(), 'idurar-chrome-profile');
+      const userDataDir = path.join(require('os').tmpdir(), 'cacao-erp-chrome-profile');
       fs.mkdirSync(userDataDir, { recursive: true });
       const args = [
         '--headless=new',

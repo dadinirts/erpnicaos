@@ -5,16 +5,19 @@ import { BrowserRouter } from 'react-router-dom';
 import { Provider } from 'react-redux';
 import store from '@/redux/store';
 import PageLoader from '@/components/PageLoader';
+import { BrandProvider } from '@/context/brandContext';
 
-const IdurarOs = lazy(() => import('./apps/IdurarOs'));
+const CacaoErpOs = lazy(() => import('./apps/CacaoErpOs'));
 
 export default function RoutApp() {
   return (
     <BrowserRouter>
       <Provider store={store}>
-        <Suspense fallback={<PageLoader />}>
-          <IdurarOs />
-        </Suspense>
+        <BrandProvider>
+          <Suspense fallback={<PageLoader />}>
+            <CacaoErpOs />
+          </Suspense>
+        </BrandProvider>
       </Provider>
     </BrowserRouter>
   );

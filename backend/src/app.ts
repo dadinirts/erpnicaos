@@ -25,6 +25,16 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(compression());
 
+// Root service status endpoint so opening the backend URL directly returns 200 JSON
+app.get('/', (_req: Request, res: Response) => {
+  return res.status(200).json({
+    success: true,
+    service: 'CACAO ERP API',
+    version: '1.0.0',
+    health: '/api/health',
+  });
+});
+
 // Public healthcheck endpoint for Docker / Easypanel (Express + PostgreSQL SELECT 1)
 app.get('/api/health', async (_req: Request, res: Response) => {
   const dbOk = await checkDatabaseHealth();

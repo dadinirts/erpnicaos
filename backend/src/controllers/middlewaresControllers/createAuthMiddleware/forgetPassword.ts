@@ -55,9 +55,10 @@ const forgetPassword = async (req: Request, res: Response, _opts?: { userModel?:
   if (updated.count < 1) return respondResetRequested(res);
 
   const settings = useAppSettings();
-  const idurar_app_email = settings['idurar_app_email'];
-  const idurar_base_url = settings['idurar_base_url'];
-  const url = checkAndCorrectURL(idurar_base_url);
+  const brandName = process.env.COMPANY_NAME || 'CACAO ERP';
+  const fromEmail = settings['app_email'] || process.env.ADMIN_EMAIL || 'noreply@cacaoerp.local';
+  const baseUrl = settings['app_base_url'] || process.env.CORS_ORIGIN || 'http://localhost:3000';
+  const url = checkAndCorrectURL(baseUrl);
   const link = `${url}/resetpassword/${user.id}/${resetToken}`;
 
   try {
@@ -65,8 +66,9 @@ const forgetPassword = async (req: Request, res: Response, _opts?: { userModel?:
       email: normalizedEmail,
       name: user.name,
       link,
-      subject: 'Reset your password | idurar',
-      idurar_app_email,
+      subject: `Reset your password | ${brandName}`,
+      fromEmail,
+      brandName,
       type: 'passwordVerfication',
     });
   } catch (error: unknown) {

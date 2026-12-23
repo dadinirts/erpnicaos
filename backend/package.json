@@ -1,6 +1,6 @@
 {
-  "name": "idurar-erp-crm-postgres",
-  "version": "4.1.0",
+  "name": "cacao-erp-backend",
+  "version": "1.0.0",
   "engines": {
     "node": ">=20.9.0"
   },
@@ -67,11 +67,6 @@
     "typescript": "^7.0.2"
   },
   "main": "dist/server.js",
-  "author": "IDURAR",
-  "email": "hello@idurarapp.com",
-  "license": "AGPL-3.0",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/idurar/idurar-erp-crm/.git"
-  }
+  "author": "CACAO ERP",
+  "license": "AGPL-3.0"
 }

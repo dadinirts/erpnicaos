@@ -55,7 +55,7 @@ docker compose up --build
 - **Backend API:** `http://localhost:8888`
 - **Healthcheck:** `http://localhost:8888/api/health`
 
-Para ejecutar el seed inicial una vez levantado el contenedor:
+El seed inicial es idempotente y se ejecuta automáticamente al arrancar el contenedor `backend` (junto con `prisma migrate deploy`). Si necesitas ejecutarlo manualmente:
 ```bash
 docker compose exec backend npm run prisma:seed
 ```
@@ -84,4 +84,9 @@ docker compose exec backend npm run prisma:seed
 - [Análisis del repositorio origen (`docs/00-idurar-analysis.md`)](./docs/00-idurar-analysis.md)
 - [Guía de migración MongoDB → PostgreSQL (`docs/POSTGRES_MIGRATION.md`)](./docs/POSTGRES_MIGRATION.md)
 - [Guía de despliegue en Easypanel (`docs/DEPLOY_EASYPANEL.md`)](./docs/DEPLOY_EASYPANEL.md)
-- [Documentación original de IDURAR (`docs/original/`)](./docs/original/)
+- [Documentación original de IDURAR (`docs/original/`)](./docs/original/) — *referencia histórica del upstream sobre MongoDB; para este fork aplican los tres documentos anteriores*
+
+## Pruebas
+
+- **Backend:** `cd backend && npm run typecheck`, `npm run build` y `npm test` (Node test runner; parte de las suites de `backend/test` aún son heredadas de la etapa MongoDB y están pendientes de migrar a Prisma).
+- **Frontend:** `cd frontend && npm test` (Vitest) y `npm run typecheck`.

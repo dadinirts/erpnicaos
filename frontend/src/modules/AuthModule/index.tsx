@@ -1,11 +1,8 @@
 import useLanguage from '@/locale/useLanguage';
-
 import { Layout, Col, Divider, Typography } from 'antd';
-
 import AuthLayout from '@/layout/AuthLayout';
 import SideContent from './SideContent';
-
-import logo from '@/style/images/idurar-crm-erp.svg';
+import BrandLogo from '@/components/BrandLogo';
 
 const { Content } = Layout;
 const { Title } = Typography;
@@ -22,17 +19,9 @@ const AuthModule = ({ authContent, AUTH_TITLE, isForRegistre = false }: any) => 
         }}
       >
         <Col xs={{ span: 24 }} sm={{ span: 24 }} md={{ span: 0 }} span={0}>
-          <img
-            src={logo}
-            alt="Logo"
-            style={{
-              margin: '0px auto 20px',
-              display: 'block',
-            }}
-            height={63}
-            width={220}
-          />
-          <div className="space10" />
+          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 24 }}>
+            <BrandLogo size="md" showTagline />
+          </div>
         </Col>
         <Title level={1}>{translate(AUTH_TITLE)}</Title>
 

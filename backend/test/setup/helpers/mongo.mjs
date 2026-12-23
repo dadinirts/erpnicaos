@@ -9,7 +9,7 @@ const { MongoMemoryServer } = require('mongodb-memory-server');
 const mongoose = require('mongoose');
 
 const FAILPOINT_ERROR_CODE = 2;
-const DEFAULT_DB_NAME = 'idurar_setup_test';
+const DEFAULT_DB_NAME = 'cacao_erp_setup_test';
 
 const loadModel = (relativePath) => require(resolve(backendDir, relativePath));
 

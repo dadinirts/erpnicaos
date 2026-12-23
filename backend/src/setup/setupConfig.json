@@ -1,79 +1,49 @@
 [
   {
     "setupCategory": "setup_config",
-    "setupKey": "idurar_app_version",
-    "setupValue": "3.0.0",
+    "setupKey": "app_version",
+    "setupValue": "1.0.0",
     "valueType": "string"
   },
   {
     "setupCategory": "setup_config",
-    "setupKey": "idurar_app_unique_id",
+    "setupKey": "app_unique_id",
     "setupValue": "",
     "valueType": "string"
   },
   {
     "setupCategory": "setup_config",
     "setupKey": "use_env_database",
-    "setupValue": false,
+    "setupValue": true,
     "valueType": "boolean"
   },
   {
     "setupCategory": "setup_config",
-    "setupKey": "idurar_app_domain",
+    "setupKey": "app_domain",
     "setupValue": "",
     "valueType": "string"
   },
   {
     "setupCategory": "setup_config",
-    "setupKey": "idurar_app_email",
+    "setupKey": "app_email",
     "setupValue": "",
     "valueType": "string"
   },
   {
     "setupCategory": "setup_config",
-    "setupKey": "idurar_app_country",
-    "setupValue": "",
+    "setupKey": "app_country",
+    "setupValue": "Nicaragua",
     "valueType": "string"
   },
   {
     "setupCategory": "setup_config",
-    "setupKey": "idurar_app_timezone",
-    "setupValue": "",
+    "setupKey": "app_timezone",
+    "setupValue": "America/Managua",
     "valueType": "string"
   },
   {
     "setupCategory": "setup_config",
-    "setupKey": "idurar_app_licence_email",
-    "setupValue": "",
-    "valueType": "string"
-  },
-  {
-    "setupCategory": "setup_config",
-    "setupKey": "idurar_app_licence_key",
-    "setupValue": "",
-    "valueType": "string"
-  },
-  {
-    "setupCategory": "setup_config",
-    "setupKey": "idurar_app_licence_type",
-    "setupValue": "free_trial",
-    "valueType": "string"
-  },
-  {
-    "setupCategory": "setup_config",
-    "setupKey": "idurar_app_licence_expired_date",
-    "setupValue": "",
-    "valueType": "date"
-  },
-  {
-    "setupCategory": "setup_config",
-    "setupKey": "idurar_app_licence_validate",
-    "setupValue": false,
-    "valueType": "boolean"
-  },
-  {
-    "setupCategory": "setup_config",
-    "setupKey": "idurar_setup_done",
+    "setupKey": "setup_done",
     "setupValue": false,
     "valueType": "boolean"
   },
@@ -85,19 +55,19 @@
   },
   {
     "setupCategory": "setup_config",
-    "setupKey": "idurar_maintenance_mode",
+    "setupKey": "maintenance_mode",
     "setupValue": false,
     "valueType": "boolean"
   },
   {
     "setupCategory": "setup_config",
-    "setupKey": "idurar_load_default_settings",
+    "setupKey": "load_default_settings",
     "setupValue": true,
     "valueType": "boolean"
   },
   {
     "setupCategory": "setup_config",
-    "setupKey": "idurar_load_demo_data",
+    "setupKey": "load_demo_data",
     "setupValue": false,
     "valueType": "boolean"
   }

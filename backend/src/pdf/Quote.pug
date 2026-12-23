@@ -260,7 +260,10 @@ html
     
       header.clearfix
         .top-area
-          img.logo.left(src=settings.company_logo)
+          if settings.company_logo
+            img.logo.left(src=settings.company_logo)
+          else
+            .logo.left(style="font-size:20px;font-weight:700;color:#0052A5;padding-top:12px;") #{settings.company_name || 'CACAO ERP'}
           .right.company-info
               p.strong #{settings.company_name}
               p #{settings.company_address}

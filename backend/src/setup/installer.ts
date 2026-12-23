@@ -97,11 +97,11 @@ async function install(
   const normalizedEmail = String(email).trim().toLowerCase();
   const settingData = loadDefaultSettings(
     {
-      idurar_app_email: normalizedEmail,
-      idurar_app_company_email: normalizedEmail,
-      idurar_app_timezone: timezone || undefined,
-      idurar_app_country: country || undefined,
-      idurar_app_language: language || 'en_us',
+      app_email: normalizedEmail,
+      app_company_email: normalizedEmail,
+      app_timezone: timezone || undefined,
+      app_country: country || undefined,
+      app_language: language || 'en_us',
       company_name: companyName || undefined,
       default_currency_code: currency || undefined,
     },

@@ -56,7 +56,7 @@ test('setup refuses to run while DATABASE is missing', async () => {
 });
 
 test('a DATABASE that is not a mongodb url is reported clearly', async () => {
-  process.env.DATABASE = 'http://localhost:27017/idurar';
+  process.env.DATABASE = 'http://localhost:27017/cacaoerp';
 
   const setup = await app.request('POST', '/api/setup', { body: validWizardPayload() });
   assert.equal(setup.status, 503);

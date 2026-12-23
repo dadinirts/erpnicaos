@@ -1,12 +1,59 @@
 import { Form, Input, InputNumber, Select, Switch } from 'antd';
 import { CloseOutlined, CheckOutlined } from '@ant-design/icons';
 import useLanguage from '@/locale/useLanguage';
-import { useSelector } from 'react-redux';
+
+function BrandColorInput({
+  value = '#0052A5',
+  onChange,
+}: {
+  value?: string;
+  onChange?: (val: string) => void;
+}) {
+  const safeColor =
+    typeof value === 'string' && /^#[0-9a-fA-F]{6}$/.test(value.trim())
+      ? value.trim()
+      : '#0052A5';
+
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+      <input
+        type="color"
+        aria-label="Color primario de marca"
+        value={safeColor}
+        onChange={(e) => onChange?.(e.target.value.toUpperCase())}
+        style={{
+          width: 44,
+          height: 32,
+          padding: 2,
+          border: '1px solid #d9d9d9',
+          borderRadius: 6,
+          background: '#fff',
+          cursor: 'pointer',
+        }}
+      />
+      <Input
+        autoComplete="off"
+        value={value}
+        placeholder="#0052A5"
+        onChange={(e) => onChange?.(e.target.value)}
+        style={{ maxWidth: 160 }}
+      />
+    </div>
+  );
+}
 
 const formItems = [
   {
     settingKey: 'company_name',
     valueType: 'string',
+  },
+  {
+    settingKey: 'company_tagline',
+    valueType: 'string',
+  },
+  {
+    settingKey: 'company_primary_color',
+    valueType: 'color',
   },
   {
     settingKey: 'company_address',
@@ -32,7 +79,6 @@ const formItems = [
     settingKey: 'company_website',
     valueType: 'string',
   },
-
   {
     settingKey: 'company_tax_number',
     valueType: 'string',
@@ -66,6 +112,7 @@ export default function SettingForm() {
             valuePropName={item.valueType === 'boolean' ? 'checked' : 'value'}
           >
             {item.valueType === 'string' && <Input autoComplete="off" />}
+            {item.valueType === 'color' && <BrandColorInput />}
             {item.valueType === 'number' && <InputNumber min={0} style={{ width: '100%' }} />}
             {item.valueType === 'boolean' && (
               <Switch checkedChildren={<CheckOutlined />} unCheckedChildren={<CloseOutlined />} />

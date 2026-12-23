@@ -586,6 +586,8 @@ const lang = {
   no_customer_data: 'No customer data available',
   no_recent_invoices: 'No recent invoices',
   no_recent_payments: 'No recent payments',
+  company_tagline: 'Brand Tagline',
+  company_primary_color: 'Primary Brand Color',
 };
 
 export default lang;

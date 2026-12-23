@@ -9,8 +9,55 @@ const {
 } = require('@/config/database');
 
 import type { Request, Response } from 'express';
+import { prisma } from '@/config/prisma';
 
-const appInfo = { name: 'IDURAR', version: '4.1.0-postgres' };
+const DEFAULT_BRAND = {
+  name: process.env.COMPANY_NAME || 'CACAO ERP',
+  tagline: 'Sistema Integral ERP & CRM',
+  primaryColor: '#0052A5',
+  logoUrl: '',
+};
+
+const appInfo = { name: DEFAULT_BRAND.name, version: '1.0.0' };
+
+const getBranding = async () => {
+  try {
+    const rows = await prisma.setting.findMany({
+      where: {
+        settingKey: {
+          in: ['company_name', 'company_tagline', 'company_primary_color', 'company_logo'],
+        },
+        removed: false,
+      },
+    });
+    const map: Record<string, string> = {};
+    for (const r of rows) {
+      if (typeof r.settingValue === 'string') {
+        map[r.settingKey] = r.settingValue.trim();
+      }
+    }
+    const rawName = map.company_name;
+    const rawLogo = map.company_logo;
+    const rawColor = map.company_primary_color;
+    return {
+      name:
+        rawName && rawName !== 'COMPANY Name'
+          ? rawName
+          : DEFAULT_BRAND.name,
+      tagline: map.company_tagline || DEFAULT_BRAND.tagline,
+      primaryColor:
+        rawColor && /^#[0-9a-fA-F]{6}$/.test(rawColor)
+          ? rawColor
+          : DEFAULT_BRAND.primaryColor,
+      logoUrl:
+        rawLogo && rawLogo !== 'public/uploads/setting/company-logo.png'
+          ? rawLogo
+          : '',
+    };
+  } catch {
+    return DEFAULT_BRAND;
+  }
+};
 
 const getDatabaseUrlSafe = () =>
   maskDatabaseUrl(process.env.DATABASE_URL || process.env.DATABASE);
@@ -66,6 +113,7 @@ const setupStatus = async (_req: Request, res: Response) => {
   }
 
   const installed = await isInstalled();
+  const branding = await getBranding();
   return res.status(200).json({
     success: true,
     result: {
@@ -74,7 +122,8 @@ const setupStatus = async (_req: Request, res: Response) => {
       connected: isConnected(),
       needsDatabaseUrl: false,
       connectionError: null,
-      app: appInfo,
+      app: { name: branding.name, version: appInfo.version },
+      branding,
     },
     message: 'Setup status',
   });
@@ -163,7 +212,7 @@ const runSetup = async (req: Request, res: Response) => {
     return res.status(200).json({
       success: true,
       result,
-      message: 'IDURAR installed successfully.',
+      message: `${DEFAULT_BRAND.name} installed successfully.`,
     });
   } catch (setupErr: unknown) {
     const err = setupErr as { code?: string; message?: string };

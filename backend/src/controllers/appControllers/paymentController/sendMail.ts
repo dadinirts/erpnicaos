@@ -1,13 +1,13 @@
 import type { Request, Response } from 'express';
+import { sendDocumentEmail } from '@/services/documentMailService';
 
 const mail = async (req: Request, res: Response) => {
-  return res.status(200).json({
-    success: true,
-    result: null,
-    message: 'Please Upgrade to Premium  Version to have full features',
+  return sendDocumentEmail({
+    entity: 'payment',
+    id: req.body?.id,
+    res,
   });
 };
 
 module.exports = mail;
-
 export {};

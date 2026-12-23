@@ -1,5 +1,5 @@
-# Multi-stage Dockerfile for IDURAR ERP/CRM Backend (Express + Prisma + PostgreSQL)
-# Uses node:22-slim (Debian) so both Prisma engines and html-pdf (PhantomJS) run reliably.
+# Multi-stage Dockerfile for CACAO ERP Backend (Express + Prisma + PostgreSQL)
+# Uses node:22-slim (Debian) so Prisma engines and Chromium PDF generation run reliably.
 
 FROM node:22-slim AS builder
 

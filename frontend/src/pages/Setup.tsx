@@ -146,10 +146,10 @@ export default function Setup() {
           message="Database not configured"
           description={
             <>
-              <p>The <code>DATABASE</code> environment variable is not set.</p>
+              <p>The <code>DATABASE_URL</code> environment variable is not set.</p>
               <p>Add it to <code>backend/.env</code> or the server environment, then restart the backend:</p>
               <pre style={{ margin: '12px 0', padding: 12, background: '#f6f8fa', borderRadius: 4, overflow: 'auto' }}>
-                DATABASE = "mongodb://localhost:27017/idurar"
+                DATABASE_URL="postgresql://user:password@localhost:5432/cacaoerp?schema=public"
               </pre>
               <p>After setting it, restart the backend and click <strong>Retry</strong>.</p>
             </>
@@ -165,18 +165,18 @@ export default function Setup() {
     );
   }
 
-  // Configured but not connected → MongoDB not reachable.
+  // Configured but not connected → PostgreSQL not reachable.
   if (status === STATUS_NOT_CONNECTED) {
     return (
       <div style={{ padding: 40, maxWidth: 560, margin: '0 auto' }}>
         <Alert
           type="error"
-          message="Cannot connect to MongoDB"
+          message="Cannot connect to PostgreSQL"
           description={
             <>
-              <p>The <code>DATABASE</code> url is set, but the backend cannot connect to MongoDB.</p>
+              <p>The <code>DATABASE_URL</code> url is set, but the backend cannot connect to PostgreSQL.</p>
               {connectionError && <p>{connectionError}</p>}
-              <p>Make sure MongoDB is running and the DATABASE url in <code>backend/.env</code> is correct.</p>
+              <p>Make sure PostgreSQL is running and <code>DATABASE_URL</code> in <code>backend/.env</code> is correct.</p>
             </>
           }
           showIcon

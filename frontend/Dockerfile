@@ -1,4 +1,4 @@
-# Multi-stage Dockerfile for IDURAR ERP/CRM Frontend (React + Vite + Ant Design)
+# Multi-stage Dockerfile for CACAO ERP Frontend (React + Vite + Ant Design)
 
 FROM node:22-alpine AS builder
 

@@ -89,7 +89,7 @@ test('both scripts stop with a clear message when DATABASE is not set', async ()
 });
 
 test('npm run setup reports a DATABASE that is not a mongodb url', async () => {
-  const { code, stderr } = await setup({ DATABASE: 'http://localhost:27017/idurar' });
+  const { code, stderr } = await setup({ DATABASE: 'http://localhost:27017/cacaoerp' });
   assert.equal(code, 1);
   assert.match(stderr, /Setup failed: Invalid scheme, expected connection string to start with "mongodb:\/\/"/);
 });

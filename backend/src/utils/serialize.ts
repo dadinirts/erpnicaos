@@ -1,6 +1,6 @@
 /**
  * Central compatibility serializer between Prisma/PostgreSQL (`id`, `*Id` FKs)
- * and the existing IDURAR React/Redux frontend (`_id`, autopopulated relations).
+ * and the React/Redux frontend (`_id`, autopopulated relations).
  */
 
 export function extractId(value: unknown): string | null {

@@ -2,79 +2,91 @@
   {
     "settingCategory": "company_settings",
     "settingKey": "company_name",
-    "settingValue": "COMPANY Name",
+    "settingValue": "CACAO ERP",
+    "valueType": "string"
+  },
+  {
+    "settingCategory": "company_settings",
+    "settingKey": "company_tagline",
+    "settingValue": "Sistema Integral ERP & CRM",
+    "valueType": "string"
+  },
+  {
+    "settingCategory": "company_settings",
+    "settingKey": "company_primary_color",
+    "settingValue": "#0052A5",
     "valueType": "string"
   },
   {
     "settingCategory": "company_settings",
     "settingKey": "company_logo",
-    "settingValue": "public/uploads/setting/company-logo.png",
+    "settingValue": "",
     "valueType": "image"
   },
   {
     "settingCategory": "company_settings",
     "settingKey": "company_icon",
-    "settingValue": "public/uploads/setting/company-logo.png",
+    "settingValue": "",
     "valueType": "image"
   },
   {
     "settingCategory": "company_settings",
     "settingKey": "company_address",
-    "settingValue": "25 , Your Company Address",
+    "settingValue": "",
     "valueType": "string"
   },
   {
     "settingCategory": "company_settings",
     "settingKey": "company_state",
-    "settingValue": "New York",
+    "settingValue": "",
     "valueType": "string"
   },
   {
     "settingCategory": "company_settings",
     "settingKey": "company_country",
-    "settingValue": "United State",
+    "settingValue": "Nicaragua",
     "valueType": "string"
   },
   {
     "settingCategory": "company_settings",
     "settingKey": "company_email",
-    "settingValue": "youremail@example.com",
+    "settingValue": "",
     "valueType": "string"
   },
   {
     "settingCategory": "company_settings",
     "settingKey": "company_phone",
-    "settingValue": "+1 345234654",
+    "settingValue": "",
     "valueType": "string"
   },
   {
     "settingCategory": "company_settings",
     "settingKey": "company_website",
-    "settingValue": "www.example.com",
+    "settingValue": "",
     "valueType": "string"
   },
   {
     "settingCategory": "company_settings",
     "settingKey": "company_tax_number",
-    "settingValue": "91231255234",
+    "settingValue": "",
     "valueType": "string"
   },
   {
     "settingCategory": "company_settings",
     "settingKey": "company_vat_number",
-    "settingValue": "91231255234",
+    "settingValue": "",
     "valueType": "string"
   },
   {
     "settingCategory": "company_settings",
     "settingKey": "company_reg_number",
-    "settingValue": "00001231421",
+    "settingValue": "",
     "valueType": "string"
   },
   {
     "settingCategory": "company_settings",
     "settingKey": "company_bank_account",
-    "settingValue": "iban : 00001231421",
+    "settingValue": "",
     "valueType": "string"
   }
 ]

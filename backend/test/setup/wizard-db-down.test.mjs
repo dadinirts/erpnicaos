@@ -7,7 +7,7 @@ import { disconnect, startMongo } from './helpers/mongo.mjs';
 // 10 s server selection timeout), then comes up and the owner presses "Retry".
 let app;
 let mongo;
-const unreachable = 'mongodb://owner:s3cret-pass@127.0.0.1:1/idurar';
+const unreachable = 'mongodb://owner:s3cret-pass@127.0.0.1:1/cacaoerp';
 
 before(async () => {
   process.env.JWT_SECRET = 'test-secret';
@@ -31,7 +31,7 @@ test('an unreachable MongoDB is reported on status and setup, without leaking th
   assert.equal(status.status, 503);
   assert.equal(status.body.result.connected, false);
   assert.match(status.body.result.connectionError, /Connection refused/);
-  assert.equal(status.body.result.databaseUrl, 'mongodb://owner:****@127.0.0.1:1/idurar');
+  assert.equal(status.body.result.databaseUrl, 'mongodb://owner:****@127.0.0.1:1/cacaoerp');
 
   assert.equal(setup.status, 503);
   assert.equal(setup.body.connected, false);

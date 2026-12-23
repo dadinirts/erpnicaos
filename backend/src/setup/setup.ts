@@ -14,17 +14,17 @@ async function setupApp() {
       process.exit(0);
     }
 
-    const email = process.env.ADMIN_EMAIL || 'admin@demo.com';
+    const email = process.env.ADMIN_EMAIL || 'admin@cacaoerp.local';
     const password = process.env.ADMIN_PASSWORD || 'admin123';
-    const name = process.env.ADMIN_NAME || 'IDURAR';
-    const surname = process.env.ADMIN_SURNAME || 'Admin';
+    const name = process.env.ADMIN_NAME || 'Admin';
+    const surname = process.env.ADMIN_SURNAME || 'Principal';
 
     const result = await install({
       name,
       surname,
       email,
       password,
-      companyName: process.env.COMPANY_NAME || 'ERPNICAOS',
+      companyName: process.env.COMPANY_NAME || 'CACAO ERP',
       currency: process.env.DEFAULT_CURRENCY || 'USD',
     });
 

@@ -1,0 +1,86 @@
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useSelector } from 'react-redux';
+import { selectCompanySettings } from '@/redux/settings/selectors';
+import { FILE_BASE_URL } from '@/config/serverApiConfig';
+
+export interface BrandConfig {
+  name: string;
+  tagline: string;
+  primaryColor: string;
+  logoUrl: string;
+}
+
+export const DEFAULT_BRAND: BrandConfig = {
+  name: 'CACAO ERP',
+  tagline: 'Sistema Integral ERP & CRM',
+  primaryColor: '#0052A5',
+  logoUrl: '',
+};
+
+const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
+
+export function normalizeHexColor(value: unknown): string {
+  if (typeof value === 'string' && HEX_COLOR_RE.test(value.trim())) {
+    return value.trim();
+  }
+  return DEFAULT_BRAND.primaryColor;
+}
+
+export function resolveLogoUrl(rawLogo: unknown): string {
+  if (typeof rawLogo !== 'string') return '';
+  const trimmed = rawLogo.trim();
+  if (!trimmed || trimmed === 'public/uploads/setting/company-logo.png') return '';
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  return `${FILE_BASE_URL || ''}${trimmed}`;
+}
+
+interface BrandContextValue {
+  brand: BrandConfig;
+  setSetupBrand: (partial: Partial<BrandConfig>) => void;
+}
+
+const BrandContext = createContext<BrandContextValue>({
+  brand: DEFAULT_BRAND,
+  setSetupBrand: () => {},
+});
+
+export function BrandProvider({ children }: { children: ReactNode }) {
+  const [setupBrand, setSetupBrandState] = useState<Partial<BrandConfig>>({});
+  const companySettings = useSelector(selectCompanySettings) as Record<string, unknown> | undefined;
+
+  const setSetupBrand = (partial: Partial<BrandConfig>) => {
+    setSetupBrandState((prev) => ({ ...prev, ...partial }));
+  };
+
+  const brand = useMemo<BrandConfig>(() => {
+    const rawName =
+      typeof companySettings?.company_name === 'string' ? companySettings.company_name.trim() : '';
+    const validSettingsName =
+      rawName && rawName !== 'COMPANY Name' ? rawName : '';
+
+    const name = validSettingsName || setupBrand.name?.trim() || DEFAULT_BRAND.name;
+    const tagline =
+      (typeof companySettings?.company_tagline === 'string' && companySettings.company_tagline.trim()) ||
+      setupBrand.tagline?.trim() ||
+      DEFAULT_BRAND.tagline;
+    const primaryColor = normalizeHexColor(
+      companySettings?.company_primary_color || setupBrand.primaryColor
+    );
+    const logoUrl = resolveLogoUrl(companySettings?.company_logo || setupBrand.logoUrl);
+
+    return { name, tagline, primaryColor, logoUrl };
+  }, [companySettings, setupBrand]);
+
+  useEffect(() => {
+    document.title = `${brand.name} | ${brand.tagline}`;
+    document.documentElement.style.setProperty('--brand-primary', brand.primaryColor);
+  }, [brand]);
+
+  const value = useMemo(() => ({ brand, setSetupBrand }), [brand]);
+
+  return <BrandContext.Provider value={value}>{children}</BrandContext.Provider>;
+}
+
+export function useBrand() {
+  return useContext(BrandContext);
+}

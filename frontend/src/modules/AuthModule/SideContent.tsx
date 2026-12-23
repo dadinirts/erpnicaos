@@ -1,41 +1,69 @@
-import { Space, Layout, Divider, Typography } from 'antd';
-import logo from '@/style/images/idurar-crm-erp.svg';
-import useLanguage from '@/locale/useLanguage';
-import { useSelector } from 'react-redux';
+import { Layout, Typography } from 'antd';
+import BrandLogo from '@/components/BrandLogo';
+import { useBrand } from '@/context/brandContext';
 
 const { Content } = Layout;
 const { Title, Text } = Typography;
 
 export default function SideContent() {
-  const translate = useLanguage();
+  const { brand } = useBrand();
 
   return (
     <Content
       style={{
-        padding: '150px 30px 30px',
+        padding: '140px 30px 30px',
         width: '100%',
-        maxWidth: '450px',
+        maxWidth: '460px',
         margin: '0 auto',
       }}
       className="sideContent"
     >
       <div style={{ width: '100%' }}>
-        <img
-          src={logo}
-          alt="IDURAR ERP CRM"
-          style={{ margin: '0 0 40px', display: 'block' }}
-          height={63}
-          width={220}
-        />
+        <div style={{ marginBottom: 36 }}>
+          <BrandLogo size="lg" showTagline />
+        </div>
 
-        <Title level={1} style={{ fontSize: 28 }}>
-          Free Open Source ERP / CRM
+        <Title level={1} style={{ fontSize: 28, color: '#0F172A', marginBottom: 12 }}>
+          Gestión empresarial centralizada
         </Title>
-        <Text>
-          Accounting / Invoicing / Quote App <b /> based on Node.js React.js Ant Design
+        <Text style={{ fontSize: 15, color: '#475569', display: 'block', lineHeight: 1.6 }}>
+          Control de clientes, prospectos, facturación, cotizaciones, inventario y punto de venta en
+          una sola plataforma — con identidad y configuración administrables desde {brand.name}.
         </Text>
 
-        <div className="space20"></div>
+        <div
+          style={{
+            marginTop: 28,
+            display: 'flex',
+            gap: 8,
+            flexWrap: 'wrap',
+          }}
+        >
+          <span
+            style={{
+              width: 44,
+              height: 4,
+              borderRadius: 99,
+              background: brand.primaryColor,
+            }}
+          />
+          <span
+            style={{
+              width: 22,
+              height: 4,
+              borderRadius: 99,
+              background: '#8B4513',
+            }}
+          />
+          <span
+            style={{
+              width: 14,
+              height: 4,
+              borderRadius: 99,
+              background: '#CBD5E1',
+            }}
+          />
+        </div>
       </div>
     </Content>
   );
