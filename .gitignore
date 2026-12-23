@@ -1,37 +1,32 @@
-# Secretos y credenciales (NUNCA subir al repositorio)
+# Dependencias y builds
+node_modules/
+backend/node_modules/
+frontend/node_modules/
+backend/dist/
+frontend/dist/
+
+# Entornos y secretos (NUNCA subir al repositorio)
 .env
 .env.*
+!.env.example
+backend/.env
+backend/.env.local
+frontend/.env
+frontend/.env.local
 *.pem
 *.key
 *token*.txt
-*secret*
 
-# Dependencias y builds
-node_modules/
-dist/
-build/
-.next/
-out/
-coverage/
+# Uploads y archivos generados
+uploads/
+backend/uploads/
+backend/src/public/download/
 
-# Base de datos local SQLite
-data/*.db
-data/*.db-wal
-data/*.db-shm
-*.sqlite
-*.sqlite3
-
-# Cachés, artefactos TypeScript/Next.js y logs
-*.tsbuildinfo
-next-env.d.ts
-*.log
-npm-debug.log*
-.cache/
-.turbo/
-
-# Sistema operativo e IDEs
+# SO / IDE / Logs
 .DS_Store
 Thumbs.db
 desktop.ini
+*.log
+npm-debug.log*
 .vscode/
 .idea/

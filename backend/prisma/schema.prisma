@@ -1,0 +1,612 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================
+// CORE MODELS (4)
+// ============================================================
+
+model Admin {
+  id        String   @id @default(cuid())
+  removed   Boolean  @default(false)
+  enabled   Boolean  @default(false)
+  email     String   @unique
+  name      String
+  surname   String?
+  photo     String?
+  role      String   @default("owner")
+  created   DateTime @default(now())
+  updated   DateTime @updatedAt
+
+  password            AdminPassword?
+  createdClients      Client[]          @relation("ClientCreatedBy")
+  assignedClients     Client[]          @relation("ClientAssigned")
+  createdLeads        Lead[]            @relation("LeadCreatedBy")
+  createdCategories   ProductCategory[] @relation("CategoryCreatedBy")
+  createdProducts     Product[]         @relation("ProductCreatedBy")
+  createdInvoices     Invoice[]         @relation("InvoiceCreatedBy")
+  createdQuotes       Quote[]           @relation("QuoteCreatedBy")
+  createdSalesOrders  SalesOrder[]      @relation("SalesOrderCreatedBy")
+  createdPayments     Payment[]         @relation("PaymentCreatedBy")
+  createdStockMoves   InventoryStock[]  @relation("StockCreatedBy")
+  createdPOS          POS[]             @relation("POSCreatedBy")
+  createdPOSOrders    POSOrder[]        @relation("POSOrderCreatedBy")
+  createdPOSTables    POSTable[]        @relation("POSTableCreatedBy")
+  createdPOSShifts    POSShift[]        @relation("POSShiftCreatedBy")
+  openedPOSShifts     POSShift[]        @relation("POSShiftOpenedBy")
+  closedPOSShifts     POSShift[]        @relation("POSShiftClosedBy")
+  createdPOSLoyalties POSLoyalty[]      @relation("POSLoyaltyCreatedBy")
+
+  @@index([removed, enabled])
+}
+
+model AdminPassword {
+  id                String    @id @default(cuid())
+  removed           Boolean   @default(false)
+  userId            String    @unique
+  user              Admin     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  password          String
+  salt              String
+  emailToken        String?
+  resetToken        String?
+  resetTokenExpires DateTime?
+  emailVerified     Boolean   @default(false)
+  authType          String    @default("email")
+  sessionVersion    Int       @default(0)
+  loggedSessions    String[]  @default([])
+  created           DateTime  @default(now())
+  updated           DateTime  @updatedAt
+}
+
+model Setting {
+  id              String   @id @default(cuid())
+  removed         Boolean  @default(false)
+  enabled         Boolean  @default(true)
+  settingCategory String
+  settingKey      String   @unique
+  settingValue    Json?
+  valueType       String   @default("String")
+  isPrivate       Boolean  @default(false)
+  isCoreSetting   Boolean  @default(false)
+  created         DateTime @default(now())
+  updated         DateTime @updatedAt
+
+  @@index([settingCategory])
+  @@index([removed, enabled])
+}
+
+model Upload {
+  id        String   @id @default(cuid())
+  removed   Boolean  @default(false)
+  enabled   Boolean  @default(true)
+  modelName String?
+  fieldId   String
+  fileName  String
+  fileType  String
+  isPublic  Boolean
+  userID    String
+  isSecure  Boolean
+  path      String
+  created   DateTime @default(now())
+  updated   DateTime @updatedAt
+
+  @@index([removed, isPublic])
+  @@index([fieldId])
+}
+
+// ============================================================
+// APP MODELS (16) + RELATIONAL ITEM TABLES (4)
+// ============================================================
+
+model Client {
+  id          String   @id @default(cuid())
+  removed     Boolean  @default(false)
+  enabled     Boolean  @default(true)
+  name        String
+  phone       String?
+  country     String?
+  address     String?
+  email       String?
+  createdById String?
+  createdBy   Admin?   @relation("ClientCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  assignedId  String?
+  assigned    Admin?   @relation("ClientAssigned", fields: [assignedId], references: [id], onDelete: SetNull)
+  created     DateTime @default(now())
+  updated     DateTime @updatedAt
+
+  invoices    Invoice[]
+  quotes      Quote[]
+  salesOrders SalesOrder[]
+  payments    Payment[]
+
+  @@index([removed, enabled])
+  @@index([name])
+}
+
+model Lead {
+  id          String   @id @default(cuid())
+  removed     Boolean  @default(false)
+  enabled     Boolean  @default(true)
+  firstName   String
+  lastName    String
+  email       String?
+  phone       String?
+  company     String?
+  jobTitle    String?
+  address     String?
+  country     String?
+  status      String   @default("new")
+  notes       String?
+  source      String?
+  createdById String?
+  createdBy   Admin?   @relation("LeadCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  created     DateTime @default(now())
+  updated     DateTime @updatedAt
+
+  @@index([removed, status])
+  @@index([email])
+}
+
+model ProductCategory {
+  id          String   @id @default(cuid())
+  removed     Boolean  @default(false)
+  enabled     Boolean  @default(true)
+  name        String
+  description String?
+  createdById String?
+  createdBy   Admin?   @relation("CategoryCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  created     DateTime @default(now())
+  updated     DateTime @updatedAt
+
+  products Product[]
+
+  @@index([removed, enabled])
+}
+
+model Product {
+  id               String           @id @default(cuid())
+  removed          Boolean          @default(false)
+  enabled          Boolean          @default(true)
+  name             String
+  sku              String?
+  image            String?
+  description      String?
+  categoryId       String?
+  category         ProductCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  price            Float            @default(0)
+  costPrice        Float            @default(0)
+  stockQuantity    Float            @default(0)
+  reservedQuantity Float            @default(0)
+  minStock         Float            @default(0)
+  unit             String           @default("pcs")
+  taxRate          Float            @default(0)
+  trackStock       Boolean          @default(true)
+  allowBackorder   Boolean          @default(false)
+  station          String           @default("kitchen")
+  prepTime         Float            @default(0)
+  modifierGroups   Json?            @default("[]")
+  createdById      String?
+  createdBy        Admin?           @relation("ProductCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  created          DateTime         @default(now())
+  updated          DateTime         @updatedAt
+
+  stockMovements  InventoryStock[]
+  invoiceItems    InvoiceItem[]
+  quoteItems      QuoteItem[]
+  salesOrderItems SalesOrderItem[]
+  posOrderItems   POSOrderItem[]
+
+  @@index([sku])
+  @@index([removed, enabled])
+  @@index([categoryId])
+}
+
+model Taxes {
+  id        String   @id @default(cuid())
+  removed   Boolean  @default(false)
+  enabled   Boolean  @default(true)
+  taxName   String
+  taxValue  Float
+  isDefault Boolean  @default(false)
+  created   DateTime @default(now())
+  updated   DateTime @updatedAt
+
+  @@index([removed, enabled])
+}
+
+model PaymentMode {
+  id          String   @id @default(cuid())
+  removed     Boolean  @default(false)
+  enabled     Boolean  @default(true)
+  name        String
+  description String
+  ref         String?
+  isDefault   Boolean  @default(false)
+  created     DateTime @default(now())
+  updated     DateTime @updatedAt
+
+  @@index([removed, enabled])
+}
+
+model Invoice {
+  id            String   @id @default(cuid())
+  removed       Boolean  @default(false)
+  createdById   String
+  createdBy     Admin    @relation("InvoiceCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  number        Int
+  year          Int
+  content       String?
+  recurring     String?
+  date          DateTime
+  expiredDate   DateTime
+  isGuest       Boolean  @default(false)
+  clientId      String?
+  client        Client?  @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  converted     Json?
+  taxRate       Float    @default(0)
+  subTotal      Float    @default(0)
+  taxTotal      Float    @default(0)
+  total         Float    @default(0)
+  currency      String   @default("NA")
+  credit        Float    @default(0)
+  discount      Float    @default(0)
+  paymentStatus String   @default("unpaid")
+  isOverdue     Boolean  @default(false)
+  approved      Boolean  @default(false)
+  notes         String?
+  status        String   @default("draft")
+  pdf           String?
+  files         Json?    @default("[]")
+  created       DateTime @default(now())
+  updated       DateTime @updatedAt
+
+  items       InvoiceItem[]
+  payments    Payment[]
+  salesOrders SalesOrder[]
+  posOrders   POSOrder[]
+
+  @@index([removed, status])
+  @@index([removed, paymentStatus])
+  @@index([year, number])
+  @@index([clientId])
+  @@index([date])
+}
+
+model InvoiceItem {
+  id              String   @id @default(cuid())
+  invoiceId       String
+  invoice         Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  productId       String?
+  product         Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  productSnapshot Json?
+  itemName        String
+  description     String?
+  quantity        Float    @default(1)
+  price           Float
+  total           Float
+
+  @@index([invoiceId])
+  @@index([productId])
+}
+
+model Quote {
+  id          String   @id @default(cuid())
+  removed     Boolean  @default(false)
+  enabled     Boolean  @default(true)
+  createdById String
+  createdBy   Admin    @relation("QuoteCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  number      Int
+  year        Int
+  content     String?
+  date        DateTime
+  expiredDate DateTime
+  clientId    String
+  client      Client   @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  taxRate     Float    @default(0)
+  subTotal    Float    @default(0)
+  taxTotal    Float    @default(0)
+  total       Float    @default(0)
+  currency    String   @default("NA")
+  discount    Float    @default(0)
+  status      String   @default("draft")
+  pdf         String?
+  notes       String?
+  created     DateTime @default(now())
+  updated     DateTime @updatedAt
+
+  items QuoteItem[]
+
+  @@index([removed, status])
+  @@index([year, number])
+  @@index([clientId])
+}
+
+model QuoteItem {
+  id              String   @id @default(cuid())
+  quoteId         String
+  quote           Quote    @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+  productId       String?
+  product         Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  productSnapshot Json?
+  itemName        String
+  description     String?
+  quantity        Float    @default(1)
+  price           Float
+  total           Float
+
+  @@index([quoteId])
+  @@index([productId])
+}
+
+model SalesOrder {
+  id                 String   @id @default(cuid())
+  removed            Boolean  @default(false)
+  enabled            Boolean  @default(true)
+  createdById        String
+  createdBy          Admin    @relation("SalesOrderCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  number             Int
+  year               Int
+  date               DateTime
+  expiredDate        DateTime
+  clientId           String
+  client             Client   @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  taxRate            Float    @default(0)
+  subTotal           Float    @default(0)
+  taxTotal           Float    @default(0)
+  total              Float    @default(0)
+  currency           String   @default("NA")
+  discount           Float    @default(0)
+  status             String   @default("draft")
+  notes              String?
+  convertedInvoiceId String?
+  convertedInvoice   Invoice? @relation(fields: [convertedInvoiceId], references: [id], onDelete: SetNull)
+  created            DateTime @default(now())
+  updated            DateTime @updatedAt
+
+  items SalesOrderItem[]
+
+  @@index([removed, status])
+  @@index([year, number])
+  @@index([clientId])
+}
+
+model SalesOrderItem {
+  id              String     @id @default(cuid())
+  salesOrderId    String
+  salesOrder      SalesOrder @relation(fields: [salesOrderId], references: [id], onDelete: Cascade)
+  productId       String?
+  product         Product?   @relation(fields: [productId], references: [id], onDelete: SetNull)
+  productSnapshot Json?
+  itemName        String
+  description     String?
+  quantity        Float      @default(1)
+  price           Float
+  total           Float
+
+  @@index([salesOrderId])
+  @@index([productId])
+}
+
+model Payment {
+  id          String   @id @default(cuid())
+  removed     Boolean  @default(false)
+  createdById String
+  createdBy   Admin    @relation("PaymentCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  number      Int
+  isGuest     Boolean  @default(false)
+  clientId    String?
+  client      Client?  @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  invoiceId   String
+  invoice     Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+  date        DateTime @default(now())
+  amount      Float
+  currency    String   @default("NA")
+  ref         String?
+  description String?
+  created     DateTime @default(now())
+  updated     DateTime @updatedAt
+
+  @@index([removed])
+  @@index([invoiceId])
+  @@index([clientId])
+  @@index([date])
+}
+
+model InventoryStock {
+  id             String   @id @default(cuid())
+  removed        Boolean  @default(false)
+  productId      String
+  product        Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
+  type           String
+  quantity       Float
+  unitCost       Float    @default(0)
+  costTotal      Float    @default(0)
+  reference      String?
+  referenceModel String?
+  notes          String?
+  createdById    String?
+  createdBy      Admin?   @relation("StockCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  created        DateTime @default(now())
+  updated        DateTime @updatedAt
+
+  @@index([productId, created])
+  @@index([referenceModel, reference])
+  @@index([type])
+}
+
+model POS {
+  id          String   @id @default(cuid())
+  removed     Boolean  @default(false)
+  enabled     Boolean  @default(true)
+  name        String
+  type        String   @default("coffee_shop")
+  config      Json?
+  categories  Json?    @default("[]")
+  createdById String?
+  createdBy   Admin?   @relation("POSCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  created     DateTime @default(now())
+  updated     DateTime @updatedAt
+
+  orders    POSOrder[]
+  tables    POSTable[]
+  shifts    POSShift[]
+  loyalties POSLoyalty[]
+
+  @@index([removed, enabled])
+}
+
+model POSOrder {
+  id                String    @id @default(cuid())
+  removed           Boolean   @default(false)
+  enabled           Boolean   @default(true)
+  posId             String
+  pos               POS       @relation(fields: [posId], references: [id], onDelete: Cascade)
+  orderNumber       Int?
+  orderType         String    @default("dine_in")
+  tableId           String?
+  table             POSTable? @relation("OrderTable", fields: [tableId], references: [id], onDelete: SetNull)
+  customer          Json?
+  subTotal          Float     @default(0)
+  taxRate           Float     @default(0)
+  taxTotal          Float     @default(0)
+  serviceChargeRate Float     @default(0)
+  serviceCharge     Float     @default(0)
+  discount          Float     @default(0)
+  tip               Float     @default(0)
+  total             Float     @default(0)
+  currency          String    @default("USD")
+  payments          Json?     @default("[]")
+  paidTotal         Float     @default(0)
+  paymentStatus     String    @default("unpaid")
+  status            String    @default("open")
+  kitchenStatus     String    @default("pending")
+  invoiceId         String?
+  invoice           Invoice?  @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
+  shiftId           String?
+  shift             POSShift? @relation(fields: [shiftId], references: [id], onDelete: SetNull)
+  loyaltyApplied    Boolean   @default(false)
+  notes             String    @default("")
+  createdById       String
+  createdBy         Admin     @relation("POSOrderCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  created           DateTime  @default(now())
+  updated           DateTime  @updatedAt
+
+  items              POSOrderItem[]
+  tablesUsingAsCurr  POSTable[]     @relation("TableCurrentOrder")
+
+  @@index([posId, status, created])
+  @@index([orderNumber])
+  @@index([shiftId])
+  @@index([paymentStatus])
+}
+
+model POSOrderItem {
+  id         String   @id @default(cuid())
+  posOrderId String
+  posOrder   POSOrder @relation(fields: [posOrderId], references: [id], onDelete: Cascade)
+  productId  String?
+  product    Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  itemName   String
+  quantity   Float    @default(1)
+  basePrice  Float    @default(0)
+  price      Float    @default(0)
+  total      Float    @default(0)
+  modifiers  Json?    @default("[]")
+  note       String   @default("")
+  station    String   @default("kitchen")
+  prepStatus String   @default("queued")
+
+  @@index([posOrderId])
+  @@index([station, prepStatus])
+}
+
+model POSTable {
+  id             String    @id @default(cuid())
+  removed        Boolean   @default(false)
+  enabled        Boolean   @default(true)
+  posId          String?
+  pos            POS?      @relation(fields: [posId], references: [id], onDelete: Cascade)
+  name           String
+  number         String?
+  seats          Int       @default(2)
+  section        String    @default("Main Floor")
+  status         String    @default("available")
+  currentOrderId String?
+  currentOrder   POSOrder? @relation("TableCurrentOrder", fields: [currentOrderId], references: [id], onDelete: SetNull)
+  shape          String    @default("square")
+  x              Float     @default(0)
+  y              Float     @default(0)
+  createdById    String?
+  createdBy      Admin?    @relation("POSTableCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  created        DateTime  @default(now())
+  updated        DateTime  @updatedAt
+
+  orders POSOrder[] @relation("OrderTable")
+
+  @@index([posId, status])
+}
+
+model POSShift {
+  id           String    @id @default(cuid())
+  removed      Boolean   @default(false)
+  posId        String
+  pos          POS       @relation(fields: [posId], references: [id], onDelete: Cascade)
+  status       String    @default("open")
+  openedById   String?
+  openedBy     Admin?    @relation("POSShiftOpenedBy", fields: [openedById], references: [id], onDelete: SetNull)
+  closedById   String?
+  closedBy     Admin?    @relation("POSShiftClosedBy", fields: [closedById], references: [id], onDelete: SetNull)
+  openedAt     DateTime  @default(now())
+  closedAt     DateTime?
+  openingFloat Float     @default(0)
+  closingCash  Float     @default(0)
+  expectedCash Float     @default(0)
+  difference   Float     @default(0)
+  totalSales   Float     @default(0)
+  cashSales    Float     @default(0)
+  cardSales    Float     @default(0)
+  mobileSales  Float     @default(0)
+  otherSales   Float     @default(0)
+  tips         Float     @default(0)
+  discounts    Float     @default(0)
+  orders       Int       @default(0)
+  cashDrops    Float     @default(0)
+  notes        String    @default("")
+  createdById  String?
+  createdBy    Admin?    @relation("POSShiftCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  created      DateTime  @default(now())
+  updated      DateTime  @updatedAt
+
+  posOrders POSOrder[]
+
+  @@index([posId, status])
+}
+
+model POSLoyalty {
+  id               String    @id @default(cuid())
+  removed          Boolean   @default(false)
+  posId            String?
+  pos              POS?      @relation(fields: [posId], references: [id], onDelete: Cascade)
+  name             String    @default("")
+  phone            String?
+  email            String    @default("")
+  stamps           Int       @default(0)
+  rewardThreshold  Int       @default(9)
+  rewardsAvailable Int       @default(0)
+  totalRewards     Int       @default(0)
+  totalOrders      Int       @default(0)
+  totalSpent       Float     @default(0)
+  lastOrderAt      DateTime?
+  favoriteItems    String[]  @default([])
+  createdById      String?
+  createdBy        Admin?    @relation("POSLoyaltyCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  created          DateTime  @default(now())
+  updated          DateTime  @updatedAt
+
+  @@index([posId, phone])
+}
