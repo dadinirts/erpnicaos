@@ -175,6 +175,67 @@ function modelController() {
     });
   };
 
+  methods.overview = async (_req: Request, res: Response) => {
+    const products = await prisma.product.findMany({
+      where: { removed: false },
+      include: { category: true },
+      orderBy: { name: 'asc' },
+    });
+
+    let totalCostValue = 0;
+    let totalRetailValue = 0;
+    let lowStockCount = 0;
+    let outOfStockCount = 0;
+
+    const items = products.map((p) => {
+      const available = (p.stockQuantity || 0) - (p.reservedQuantity || 0);
+      const stockValueCost = Math.max(0, p.stockQuantity || 0) * (p.costPrice || 0);
+      const effectivePrice = p.salePrice && p.salePrice > 0 ? p.salePrice : p.price || 0;
+      const stockValueRetail = Math.max(0, p.stockQuantity || 0) * effectivePrice;
+      totalCostValue += stockValueCost;
+      totalRetailValue += stockValueRetail;
+
+      let stockStatus: 'ok' | 'low' | 'out' = 'ok';
+      if (p.trackStock) {
+        if (available <= 0) {
+          stockStatus = 'out';
+          outOfStockCount++;
+        } else if (available <= (p.minStock || 0)) {
+          stockStatus = 'low';
+          lowStockCount++;
+        }
+      }
+
+      return {
+        ...withMongoCompat(p),
+        availableQuantity: available,
+        stockValueCost,
+        stockValueRetail,
+        stockStatus,
+      };
+    });
+
+    const potentialProfit = Math.max(0, totalRetailValue - totalCostValue);
+    const marginPercent =
+      totalRetailValue > 0 ? Math.round((potentialProfit / totalRetailValue) * 1000) / 10 : 0;
+
+    return res.status(200).json({
+      success: true,
+      result: {
+        summary: {
+          totalProducts: products.length,
+          totalCostValue,
+          totalRetailValue,
+          potentialProfit,
+          marginPercent,
+          lowStockCount,
+          outOfStockCount,
+        },
+        items,
+      },
+    });
+  };
+
   methods.summary = async (_req: Request, res: Response) => {
     const [total, stockIn, stockOut, adjustments] = await Promise.all([
       prisma.inventoryStock.count({ where: { removed: false } }),

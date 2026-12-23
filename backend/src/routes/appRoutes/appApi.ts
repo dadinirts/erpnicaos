@@ -53,6 +53,20 @@ const productImageLimiter = rateLimit({
 });
 router.route('/product/upload-image').post(productImageLimiter, productImageController.uploadProductImage);
 router.route('/product/import-image').post(productImageLimiter, productImageController.importProductImage);
+router.route('/product/bulk-import').post(catchErrors(appControllers.productController.bulkImport));
+router.route('/product/:id/duplicate').post(catchErrors(appControllers.productController.duplicate));
+router.route('/product/:id/quick-stock').post(catchErrors(appControllers.productController.quickStock));
+
+// CRM Pipeline, Lead Conversion, Client 360 & Activities
+const crmController = require('@/controllers/appControllers/crmController');
+router.route('/lead/:id/convert').post(catchErrors(crmController.convertLeadToClient));
+router.route('/lead/:id/stage').patch(catchErrors(crmController.updateLeadStage));
+router.route('/client/:id/profile360').get(catchErrors(crmController.getClientProfile360));
+router.route('/crm/activities').get(catchErrors(crmController.listActivities)).post(catchErrors(crmController.createActivity));
+router.route('/crm/activities/:id').patch(catchErrors(crmController.updateActivity)).delete(catchErrors(crmController.deleteActivity));
+
+// Inventory overview
+router.route('/inventorystock/overview').get(catchErrors(appControllers.inventoryStockController.overview));
 
 // Custom routes for POS
 const pos = appControllers.posController;

@@ -42,6 +42,7 @@ model Admin {
   closedPOSShifts     POSShift[]        @relation("POSShiftClosedBy")
   createdPOSLoyalties POSLoyalty[]      @relation("POSLoyaltyCreatedBy")
   createdAgents       AgentCredential[] @relation("AgentCreatedBy")
+  createdActivities   CrmActivity[]     @relation("CrmActivityCreatedBy")
 
   @@index([removed, enabled])
 }
@@ -109,6 +110,13 @@ model Client {
   removed     Boolean  @default(false)
   enabled     Boolean  @default(true)
   name        String
+  company     String?
+  taxId       String?
+  segment     String   @default("regular")
+  creditLimit Float    @default(0)
+  tags        String[] @default([])
+  notes       String?
+  city        String?
   phone       String?
   country     String?
   address     String?
@@ -126,28 +134,35 @@ model Client {
   payments    Payment[]
 
   @@index([removed, enabled])
+  @@index([removed, segment])
   @@index([name])
 }
 
 model Lead {
-  id          String   @id @default(cuid())
-  removed     Boolean  @default(false)
-  enabled     Boolean  @default(true)
-  firstName   String
-  lastName    String
-  email       String?
-  phone       String?
-  company     String?
-  jobTitle    String?
-  address     String?
-  country     String?
-  status      String   @default("new")
-  notes       String?
-  source      String?
-  createdById String?
-  createdBy   Admin?   @relation("LeadCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
-  created     DateTime @default(now())
-  updated     DateTime @updatedAt
+  id                String    @id @default(cuid())
+  removed           Boolean   @default(false)
+  enabled           Boolean   @default(true)
+  firstName         String
+  lastName          String
+  email             String?
+  phone             String?
+  company           String?
+  jobTitle          String?
+  address           String?
+  country           String?
+  status            String    @default("new")
+  estimatedValue    Float     @default(0)
+  score             Int       @default(50)
+  tags              String[]  @default([])
+  nextFollowUp      DateTime?
+  convertedClientId String?
+  convertedAt       DateTime?
+  notes             String?
+  source            String?
+  createdById       String?
+  createdBy         Admin?    @relation("LeadCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  created           DateTime  @default(now())
+  updated           DateTime  @updatedAt
 
   @@index([removed, status])
   @@index([email])
@@ -175,8 +190,17 @@ model Product {
   enabled          Boolean          @default(true)
   name             String
   sku              String?
+  barcode          String?
   image            String?
+  gallery          Json?            @default("[]")
+  shortDescription String?
   description      String?
+  tags             String[]         @default([])
+  attributes       Json?            @default("[]")
+  weight           Float?
+  dimensions       Json?
+  featured         Boolean          @default(false)
+  status           String           @default("published")
   categoryId       String?
   category         ProductCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   price            Float            @default(0)
@@ -204,7 +228,9 @@ model Product {
   posOrderItems   POSOrderItem[]
 
   @@index([sku])
+  @@index([barcode])
   @@index([removed, enabled])
+  @@index([removed, status])
   @@index([categoryId])
 }
 
@@ -683,4 +709,28 @@ model AgentIdempotency {
 
   @@unique([agentId, key])
   @@index([expiresAt])
+}
+
+// ============================================================
+// CRM ACTIVITIES & TIMELINE
+// ============================================================
+
+model CrmActivity {
+  id          String    @id @default(cuid())
+  removed     Boolean   @default(false)
+  entityType  String
+  entityId    String
+  type        String    @default("note")
+  title       String
+  content     String?
+  dueDate     DateTime?
+  completed   Boolean   @default(false)
+  completedAt DateTime?
+  createdById String?
+  createdBy   Admin?    @relation("CrmActivityCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  created     DateTime  @default(now())
+  updated     DateTime  @updatedAt
+
+  @@index([entityType, entityId, created])
+  @@index([removed, completed, dueDate])
 }
