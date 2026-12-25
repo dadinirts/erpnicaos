@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="./docs/assets/banner.svg" alt="CACAO ERP — Plataforma Open Source ERP, CRM, POS, Inventario y API para Agentes IA" width="100%" />
+<img src="./docs/assets/banner.png" alt="CACAO ERP — Plataforma Open Source ERP, CRM, POS, Inventario y API para Agentes IA" width="100%" />
 
 <br />
 
@@ -158,7 +158,7 @@ flowchart LR
 │   └── Dockerfile               # Multi-stage (Node -> Nginx Alpine)
 ├── shared/types/                # Tipos TypeScript compartidos (@shared/*)
 ├── docs/
-│   ├── assets/banner.svg        # Banner oficial del repositorio
+│   ├── assets/banner.png        # Banner oficial del repositorio (CACAO ERP + Dadinirt)
 │   ├── screenshots/             # Pantallazos reales de producción
 │   ├── AGENT_API.md             # Especificación de seguridad y uso de /api/agent/v1
 │   ├── DEPLOY_EASYPANEL.md      # Guía paso a paso para VPS con Easypanel
@@ -271,5 +271,9 @@ Este proyecto es **software libre y de código abierto (Open Source)**, publicad
 ---
 
 <div align="center">
+  <a href="https://github.com/dadinirts">
+    <img src="./docs/assets/dadinirt-badge.png" alt="Dadinirt" height="44" />
+  </a>
+  <br /><br />
   <sub>Hecho con 💙 y cacao por <a href="https://github.com/dadinirts"><strong>Dadinirt</strong></a> · Licencia <a href="./LICENSE"><strong>GNU AGPL-3.0</strong></a></sub>
 </div>
