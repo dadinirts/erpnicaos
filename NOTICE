@@ -1,0 +1,74 @@
+CACAO ERP
+Copyright (C) 2026 Dadinirt (https://github.com/dadinirts)
+
+This product is free and open-source software licensed under the
+GNU Affero General Public License, Version 3 (AGPL-3.0).
+You may obtain a copy of the License in the LICENSE file of this
+repository or at: https://www.gnu.org/licenses/agpl-3.0.html
+
+========================================================================
+OWNERSHIP & OPEN SOURCE LICENSING
+========================================================================
+
+Owner / Maintainer of CACAO ERP:
+  Dadinirt
+  GitHub: https://github.com/dadinirts/cacaco-erp
+
+CACAO ERP is published as Open Source under the GNU AGPL-3.0 license.
+Anyone is free to use, study, modify, self-host, and redistribute this
+software under the terms of AGPL-3.0, provided that:
+  1. All copyright, license, and attribution notices are preserved.
+  2. Any modified version made available over a computer network
+     (including SaaS / cloud hosting) makes its complete corresponding
+     source code available to its users (AGPL-3.0 Section 13).
+  3. Derivative works are distributed under the same AGPL-3.0 license.
+
+This software is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+For alternative commercial licensing, enterprise support, or custom
+integrations, please contact Dadinirt via GitHub.
+
+========================================================================
+SUMMARY OF MODIFICATIONS & ORIGINAL WORK BY DADINIRT (AGPL-3.0 §5(a))
+========================================================================
+
+Starting from the upstream base described below, Dadinirt redesigned,
+re-architected, and expanded the platform into CACAO ERP (2026):
+
+- Complete migration from MongoDB / Mongoose to PostgreSQL 16 + Prisma ORM 6
+  with relational schemas, foreign keys, migrations, and idempotent seeding.
+- Full rebranding to CACAO ERP with removal of all commercial license locks,
+  paywall checks, and premium email/conversion stubs.
+- Real document email delivery (Resend + PDF attachment) and Quote-to-Invoice
+  conversion.
+- Complete UI/UX redesign on React 19 + Ant Design 6 with Light/Dark theme,
+  grouped collapsible sidebar, breadcrumbs, Quick Create, and Ctrl+K palette.
+- Installable Progressive Web App (PWA) with service worker, offline fallback,
+  manifest, custom icons, bottom mobile navigation, and responsive forms.
+- Secure JWT-scoped AI Agent REST API (/api/agent/v1) with fine-grained
+  scopes, rate limiting, IP allowlist, Idempotency-Key, dryRun mode,
+  DELETE confirmation header, Kill Switch, immutable audit log, and admin UI.
+- Expanded business modules:
+  * WooCommerce-style Product Manager (sale pricing, margin calc, gallery,
+    CSV bulk import/export, quick stock, duplicate).
+  * HubSpot/Zoho-style CRM (7-stage Kanban pipeline, activities timeline,
+    1-click Lead-to-Client conversion, Customer 360 profile).
+  * Inventory & Kardex Center (KPIs, stock adjustments, CSV export).
+  * Sales Orders builder with multi-line items and 1-click Invoice conversion.
+  * Point of Sale (POS) with Kitchen Display System (KDS), Tables, Shifts,
+    Analytics, and uncategorized product support.
+- Production Docker multi-stage builds, Nginx PWA config, and Easypanel
+  deployment architecture.
+
+========================================================================
+UPSTREAM ATTRIBUTION (AGPL-3.0 §4 & §5(c))
+========================================================================
+
+Portions of the initial application structure derive from:
+  idurar-erp-crm — https://github.com/idurar/idurar-erp-crm
+  Originally licensed under the GNU Affero General Public License v3.0.
+
+All upstream copyright notices and AGPL-3.0 terms remain respected and
+preserved under the LICENSE file in this repository.

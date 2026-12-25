@@ -1,6 +1,8 @@
 {
   "name": "cacao-erp-frontend",
   "version": "1.0.0",
+  "author": "Dadinirt",
+  "license": "AGPL-3.0",
   "engines": {
     "node": "22.12.0",
     "npm": "11.20.0"

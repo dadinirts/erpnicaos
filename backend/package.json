@@ -68,6 +68,6 @@
     "typescript": "^7.0.2"
   },
   "main": "dist/server.js",
-  "author": "CACAO ERP",
+  "author": "Dadinirt",
   "license": "AGPL-3.0"
 }

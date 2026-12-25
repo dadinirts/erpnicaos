@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360" viewBox="0 0 1280 360" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1280" y2="360" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#07152B" />
+      <stop offset="48%" stop-color="#0F172A" />
+      <stop offset="100%" stop-color="#1B2845" />
+    </linearGradient>
+    <radialGradient id="glowBlue" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(220 180) rotate(25) scale(460 320)">
+      <stop offset="0%" stop-color="#0052A5" stop-opacity="0.48" />
+      <stop offset="100%" stop-color="#0052A5" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="glowCacao" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(1080 260) rotate(-18) scale(380 260)">
+      <stop offset="0%" stop-color="#8B4513" stop-opacity="0.42" />
+      <stop offset="100%" stop-color="#8B4513" stop-opacity="0" />
+    </radialGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#94A3B8" stroke-opacity="0.07" stroke-width="1" />
+    </pattern>
+    <linearGradient id="accentBar" x1="0" y1="0" x2="1280" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0052A5" />
+      <stop offset="50%" stop-color="#38BDF8" />
+      <stop offset="100%" stop-color="#C27849" />
+    </linearGradient>
+    <filter id="logoShadow" x="50" y="90" width="170" height="170" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#000000" flood-opacity="0.45" />
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1280" height="360" rx="20" fill="url(#bgGrad)" />
+  <rect width="1280" height="360" rx="20" fill="url(#grid)" />
+  <rect width="1280" height="360" rx="20" fill="url(#glowBlue)" />
+  <rect width="1280" height="360" rx="20" fill="url(#glowCacao)" />
+
+  <!-- Top accent bar -->
+  <rect x="0" y="0" width="1280" height="5" fill="url(#accentBar)" opacity="0.95" />
+
+  <!-- Decorative subtle circles -->
+  <circle cx="1150" cy="70" r="140" stroke="#38BDF8" stroke-opacity="0.08" stroke-width="1.5" />
+  <circle cx="1150" cy="70" r="95" stroke="#C27849" stroke-opacity="0.12" stroke-width="1" stroke-dasharray="6 8" />
+
+  <!-- Official CACAO ERP Logo -->
+  <g transform="translate(88, 114)" filter="url(#logoShadow)">
+    <rect width="128" height="128" rx="30" fill="#0052A5" />
+    <rect x="1.5" y="1.5" width="125" height="125" rx="28.5" stroke="#60A5FA" stroke-opacity="0.35" stroke-width="3" />
+    <path d="M64 23C45.5 37.6 37.3 52.9 37.3 67.2C37.3 83.9 48.7 98.1 64 104.9C79.3 98.1 90.7 83.9 90.7 67.2C90.7 52.9 82.5 37.6 64 23Z" fill="#FFFFFF" />
+    <path d="M64 37V91" stroke="#8B4513" stroke-width="6.5" stroke-linecap="round" />
+    <path d="M50.8 54C55.4 55.4 59.7 58.6 64 62.6C68.3 58.6 72.6 55.4 77.2 54" stroke="#0052A5" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M49.4 72.9C54.7 74 59.7 76.4 64 80.3C68.3 76.4 73.3 74 78.6 72.9" stroke="#0052A5" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+
+  <!-- Title & Subtitle -->
+  <g transform="translate(256, 0)">
+    <text x="0" y="138" font-family="Inter, 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="68" font-weight="800" fill="#F8FAFC" letter-spacing="-1.5">
+      CACAO <tspan fill="#60A5FA">ERP</tspan>
+    </text>
+    <text x="2" y="182" font-family="Inter, 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="22" font-weight="500" fill="#CBD5E1" letter-spacing="0.3">
+      ERP · CRM · POS · Inventario · PWA Móvil · API para Agentes IA
+    </text>
+    <text x="2" y="214" font-family="Inter, 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="16" font-weight="400" fill="#94A3B8">
+      Plataforma empresarial Open Source de código abierto creada y mantenida por Dadinirt
+    </text>
+
+    <!-- Pills -->
+    <g transform="translate(0, 240)">
+      <!-- Open Source AGPL-3.0 -->
+      <rect x="0" y="0" width="208" height="36" rx="18" fill="#10B981" fill-opacity="0.14" stroke="#34D399" stroke-opacity="0.55" stroke-width="1.2" />
+      <circle cx="20" cy="18" r="5" fill="#34D399" />
+      <text x="34" y="23" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="600" fill="#D1FAE5">Open Source · AGPL-3.0</text>
+
+      <!-- PostgreSQL + Prisma -->
+      <rect x="224" y="0" width="194" height="36" rx="18" fill="#0052A5" fill-opacity="0.28" stroke="#60A5FA" stroke-opacity="0.5" stroke-width="1.2" />
+      <circle cx="244" cy="18" r="5" fill="#60A5FA" />
+      <text x="258" y="23" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="600" fill="#DBEAFE">PostgreSQL + Prisma</text>
+
+      <!-- React + Ant Design -->
+      <rect x="434" y="0" width="182" height="36" rx="18" fill="#8B4513" fill-opacity="0.28" stroke="#D97706" stroke-opacity="0.5" stroke-width="1.2" />
+      <circle cx="454" cy="18" r="5" fill="#F59E0B" />
+      <text x="468" y="23" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="600" fill="#FEF3C7">React 19 · AntD 6</text>
+
+      <!-- by Dadinirt -->
+      <rect x="632" y="0" width="132" height="36" rx="18" fill="#FFFFFF" fill-opacity="0.07" stroke="#CBD5E1" stroke-opacity="0.3" stroke-width="1.2" />
+      <text x="698" y="23" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13.5" font-weight="600" fill="#E2E8F0">by Dadinirt</text>
+    </g>
+  </g>
+
+  <!-- Subtle bottom border -->
+  <rect x="0.75" y="0.75" width="1278.5" height="358.5" rx="19.25" stroke="#94A3B8" stroke-opacity="0.18" stroke-width="1.5" />
+</svg>
